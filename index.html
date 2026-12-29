@@ -1,0 +1,4798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1C1E22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F3EE" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TemplateMatic 2000 by Cubic">
+<title>TemplateMatic 2000 by Cubic – Foto a DXF, SVG y PDF 1:1</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#EFEFE9;
+  --surface:#FFFFFF;
+  --surface-2:#E5E6DF;
+  --sheet:#FBFBF7;
+  --ink:#222428;
+  --muted:#696D75;
+  --line:#CFD2CA;
+  --blue:#2563EB;
+  --red:#D63B22;
+  --green:#16A34A;
+  --amber:#D97706;
+  --desk:#D8DAD3;
+  --radius:12px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --nav-h:62px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#16181C;
+    --surface:#202329;
+    --surface-2:#2A2E36;
+    --ink:#ECEDF0;
+    --muted:#969BA6;
+    --line:#343944;
+    --blue:#60A5FA;
+    --red:#F26A52;
+    --green:#4ADE80;
+    --amber:#FBBF24;
+    --desk:#111316;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#16181C;
+  --surface:#202329;
+  --surface-2:#2A2E36;
+  --ink:#ECEDF0;
+  --muted:#969BA6;
+  --line:#343944;
+  --blue:#60A5FA;
+  --red:#F26A52;
+  --green:#4ADE80;
+  --amber:#FBBF24;
+  --desk:#111316;
+}
+.sheet-box{
+  --sheet:#FBFBF7;
+  --ink:#222428;
+  --muted:#696D75;
+  --line:#CFD2CA;
+  --blue:#2563EB;
+  --red:#D63B22;
+  color:var(--ink);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 var(--sans)}
+button,input,select{font:inherit;color:inherit}
+
+.app{
+  display:flex;
+  flex-direction:column;
+  height:100dvh;
+  height:100vh;
+}
+@supports (height:100dvh){.app{height:100dvh}}
+
+/* Header */
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  background:var(--surface);
+  border-bottom:1px solid var(--line);
+  flex-shrink:0;
+  z-index:10;
+}
+.brand{
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  margin-right:auto;
+}
+.brand h1{
+  margin:0;
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:-0.3px;
+}
+.badge{
+  font-size:10px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--green) 16%,transparent);
+  color:var(--green);
+}
+.icon-btn{
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  border-radius:10px;
+  padding:7px 11px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap;
+}
+.icon-btn.primary{
+  background:var(--ink);
+  color:var(--surface);
+  border-color:var(--ink);
+}
+.icon-btn.accent{
+  background:var(--blue);
+  color:#fff;
+  border-color:var(--blue);
+}
+.icon-btn:disabled{opacity:.38;pointer-events:none}
+.icon-btn:active{transform:scale(.97)}
+
+/* Status strip */
+.status-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 12px;
+  background:var(--surface-2);
+  border-bottom:1px solid var(--line);
+  font-size:12.5px;
+  color:var(--muted);
+  flex-shrink:0;
+}
+.status-bar .msg{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status-bar.ok .msg{color:var(--ink);font-weight:500}
+.status-bar.warn .msg{color:var(--red);font-weight:600}
+.status-bar .pill{
+  font-family:var(--mono);
+  font-size:11px;
+  padding:2px 7px;
+  border-radius:6px;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  flex-shrink:0;
+}
+
+/* Main workspace */
+.workspace{
+  flex:1;
+  min-height:0;
+  position:relative;
+  overflow:hidden;
+}
+.tab-panel{
+  position:absolute;
+  inset:0;
+  display:none;
+  flex-direction:column;
+  min-height:0;
+}
+.tab-panel.active{display:flex}
+
+/* Canvas panes */
+.canvas-wrap{
+  flex:1;
+  position:relative;
+  min-height:0;
+  overflow:hidden;
+}
+.canvas-wrap.photo-bg{background:var(--desk)}
+.canvas-wrap.sheet-box{background:var(--sheet)}
+.canvas-wrap canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  touch-action:none;
+}
+
+/* Floating toolbar inside canvas */
+.float-bar{
+  position:absolute;
+  top:10px;
+  left:10px;
+  right:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  pointer-events:none;
+  z-index:5;
+}
+.float-group{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  pointer-events:auto;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  padding:4px 6px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+.chip{
+  border:0;
+  background:transparent;
+  padding:5px 9px;
+  border-radius:7px;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+  white-space:nowrap;
+}
+.chip.active{
+  background:var(--ink);
+  color:var(--surface);
+}
+.chip.active-blue{
+  background:var(--blue);
+  color:#fff;
+}
+.sheet-box .float-group{
+  background:rgba(251,251,247,.92);
+  border-color:#CFD2CA;
+}
+.sheet-box .chip{color:#5A5E66}
+.sheet-box .chip.active{background:#222428;color:#fff}
+
+/* Empty state */
+.empty-state{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
+  gap:12px;
+  z-index:4;
+}
+.empty-card{
+  max-width:340px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:22px 18px;
+  box-shadow:0 8px 28px rgba(0,0,0,.08);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.empty-card h2{margin:0;font-size:18px}
+.empty-card p{margin:0;font-size:13.5px;color:var(--muted)}
+.empty-actions{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.empty-actions .icon-btn{justify-content:center;padding:11px 14px;font-size:14px}
+
+/* Bottom quick bar inside Photo / Drawing tabs */
+.quick-strip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px;
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  overflow-x:auto;
+  flex-shrink:0;
+}
+.quick-strip::-webkit-scrollbar{display:none}
+
+/* Title block on drawing */
+.spec-card{
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:10px;
+  background:rgba(251,251,247,.94);
+  border:1.5px solid #222428;
+  border-radius:8px;
+  padding:7px 10px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px 10px;
+  font-size:11.5px;
+  color:#222428;
+  pointer-events:none;
+  z-index:5;
+}
+.spec-item span{display:block;font-size:10px;color:#696D75;text-transform:uppercase;letter-spacing:.3px}
+.spec-item strong{font-family:var(--mono);font-size:12.5px;font-weight:700}
+
+/* Scrollable settings & history panels */
+.scroll-panel{
+  flex:1;
+  overflow-y:auto;
+  padding:14px 12px 28px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  -webkit-overflow-scrolling:touch;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.card h3{
+  margin:0;
+  font-size:14px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.preset-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+.preset-btn{
+  border:1.5px solid var(--line);
+  background:var(--surface-2);
+  border-radius:10px;
+  padding:9px 10px;
+  text-align:left;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.preset-btn strong{font-size:13px}
+.preset-btn span{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.preset-btn.active{
+  border-color:var(--blue);
+  background:color-mix(in srgb,var(--blue) 12%,var(--surface));
+}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field{
+  flex:1;
+  min-width:95px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input[type="number"],.field input[type="text"],.field select{
+  width:100%;
+  padding:9px 10px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  font-family:var(--mono);
+  font-size:14px;
+  font-weight:600;
+}
+.seg-control{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  background:var(--surface-2);
+  padding:3px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  gap:3px;
+}
+.seg-control button{
+  border:0;
+  background:transparent;
+  padding:8px 6px;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--muted);
+  cursor:pointer;
+}
+.seg-control button.active{
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 1px 4px rgba(0,0,0,.1);
+}
+.slider-row{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.slider-head{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+}
+.slider-head output{
+  font-family:var(--mono);
+  font-weight:700;
+  color:var(--blue);
+}
+input[type="range"]{
+  width:100%;
+  accent-color:var(--blue);
+  height:28px;
+  margin:0;
+}
+.toggle-list{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+.toggle-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 10px;
+  border-radius:9px;
+  background:var(--surface-2);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+}
+.toggle-item input{width:18px;height:18px;accent-color:var(--blue);margin:0;flex-shrink:0}
+
+/* Export bar */
+.export-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.export-grid .icon-btn{justify-content:center;padding:12px 10px;font-size:14px}
+
+/* History items */
+.hist-item{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+}
+.hist-thumb{
+  width:52px;
+  height:52px;
+  border-radius:8px;
+  background:#fff;
+  border:1px solid var(--line);
+  object-fit:contain;
+  flex-shrink:0;
+}
+.hist-meta{flex:1;min-width:0}
+.hist-meta strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-meta span{font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.hist-btns{display:flex;gap:6px;flex-shrink:0}
+
+/* Bottom Navigation */
+.bottom-nav{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  background:var(--surface);
+  border-top:1px solid var(--line);
+  padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));
+  flex-shrink:0;
+  z-index:20;
+}
+.nav-btn{
+  border:0;
+  background:transparent;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:6px 4px;
+  border-radius:10px;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:600;
+  cursor:pointer;
+  position:relative;
+}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{color:var(--blue)}
+.nav-dot{
+  position:absolute;
+  top:4px;
+  right:calc(50% - 16px);
+  min-width:16px;
+  height:16px;
+  padding:0 4px;
+  border-radius:999px;
+  background:var(--red);
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.nav-dot.show{display:flex}
+
+/* Calibration Dialog Modal */
+.dialog-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  z-index:120;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.dialog-backdrop.open{display:flex}
+.dialog-box{
+  width:100%;
+  max-width:350px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.dialog-box h3{margin:0;font-size:17px}
+.dialog-box p{margin:0;font-size:13px;color:var(--muted)}
+.chip.active-green{background:var(--green);color:#fff}
+
+/* Live Camera Modal with Spirit Level */
+.modal{
+  position:fixed;
+  inset:0;
+  background:#000;
+  z-index:100;
+  display:none;
+  flex-direction:column;
+}
+.modal.open{display:flex}
+.cam-stage{
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  background:#000;
+}
+.cam-stage video{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.cam-overlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.cam-guide{
+  width:76%;
+  max-width:320px;
+  aspect-ratio:185/275;
+  border:2px dashed rgba(255,255,255,.7);
+  border-radius:8px;
+  box-shadow:0 0 0 9999px rgba(0,0,0,.35);
+}
+.level-hud{
+  position:absolute;
+  top:calc(16px + env(safe-area-inset-top,0px));
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:rgba(0,0,0,.65);
+  color:#fff;
+  padding:6px 12px;
+  border-radius:999px;
+  font-family:var(--mono);
+  font-size:12px;
+  border:1px solid rgba(255,255,255,.25);
+  pointer-events:auto;
+}
+.bubble-ring{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.7);
+  position:relative;
+}
+.bubble-dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#FBBF24;
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  transition:background .15s;
+}
+.bubble-ring.level .bubble-dot{background:#4ADE80}
+.cam-controls{
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px));
+  background:#111;
+  color:#fff;
+}
+.shutter{
+  width:68px;
+  height:68px;
+  border-radius:50%;
+  border:4px solid #fff;
+  background:rgba(255,255,255,.2);
+  cursor:pointer;
+  position:relative;
+}
+.shutter::after{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border-radius:50%;
+  background:#fff;
+}
+.shutter:active::after{transform:scale(.9)}
+
+/* Cloud / Shared folder helpers */
+.cloud-dot{
+  width:8px;height:8px;border-radius:50%;
+  display:inline-block;background:var(--muted);flex-shrink:0;
+}
+.cloud-dot.ok{background:var(--green)}
+.cloud-dot.pending{background:var(--amber)}
+.cloud-dot.err{background:var(--red)}
+.cloud-banner{
+  font-size:12px;color:var(--muted);
+  background:var(--surface-2);border-radius:9px;padding:8px 10px;
+  border:1px solid var(--line);line-height:1.35;
+}
+.cloud-banner strong{color:var(--ink)}
+.queue-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:9px;border:1px solid var(--line);background:var(--surface-2);
+  font-size:12.5px;
+}
+.queue-item .qm{flex:1;min-width:0}
+.queue-item strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-item span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* Desktop split layout enhancement */
+@media (min-width:960px){
+  .desktop-split .workspace{
+    display:grid;
+    grid-template-columns:1fr 1fr 370px;
+  }
+  .desktop-split .tab-panel{
+    position:relative;
+    display:flex;
+    border-right:1px solid var(--line);
+  }
+  .desktop-split #tab-history{display:none}
+  .desktop-split #tab-history.active{
+    display:flex;
+    position:absolute;
+    right:0;
+    top:0;
+    bottom:0;
+    width:370px;
+    z-index:15;
+    background:var(--bg);
+    border-left:1px solid var(--line);
+  }
+  .desktop-split .bottom-nav{display:none}
+  .spec-card{left:auto;width:310px}
+}
+</style>
+</head>
+<body class="desktop-split">
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>TemplateMatic 2000 by Cubic</h1>
+      <span class="badge">100% Offline</span>
+    </div>
+    <button class="icon-btn accent" id="bLiveCam" title="Cámara con nivel giroscópico">
+      <span>Cámara</span>
+    </button>
+    <button class="icon-btn" id="bOpen" title="Abrir foto de galería o archivo">Abrir</button>
+    <button class="icon-btn" id="bHistToggle" title="Proyectos guardados">Historial</button>
+    <input type="file" id="fileInput" accept="image/*" hidden>
+    <input type="file" id="camFallback" accept="image/*" capture="environment" hidden>
+  </header>
+
+  <div class="status-bar" id="statusBar">
+    <span class="msg" id="statusMsg">Sin conexión requerida. Haz una foto o prueba el ejemplo integrado.</span>
+    <span class="pill" id="presetPill">185×275 mm</span>
+  </div>
+
+  <main class="workspace">
+    <!-- TAB 1: FOTO Y ESQUINAS -->
+    <section class="tab-panel active" id="tab-photo">
+      <div class="canvas-wrap photo-bg" id="dropZone">
+        <canvas id="photoCanvas"></canvas>
+        <div class="float-bar">
+          <div class="float-group">
+            <span class="chip active" style="pointer-events:none">Foto</span>
+            <span id="imgMeta" style="font-size:11.5px;color:var(--muted);padding-right:4px;font-family:var(--mono)"></span>
+          </div>
+          <div class="float-group">
+            <button class="chip" id="bAuto" disabled>Auto</button>
+            <button class="chip" id="bNext" disabled>Otra arista</button>
+            <button class="chip" id="bManual" disabled>Manual</button>
+          </div>
+        </div>
+        <div class="empty-state" id="emptyPhoto">
+          <div class="empty-card">
+            <h2>Foto en plano real → DXF / SVG</h2>
+            <p>Coloca tu pieza dentro del marco <b>Linea Passepartout</b>, sobre un <b>folio DIN A4</b> o junto a una tarjeta ISO. Todo se procesa localmente en tu móvil.</p>
+            <div class="empty-actions">
+              <button class="icon-btn accent" id="bStartCam">Hacer foto con nivelador</button>
+              <button class="icon-btn primary" id="bStartFile">Elegir foto de galería</button>
+              <button class="icon-btn" id="bLoadDemo">Cargar ejemplo de prueba</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quick-strip">
+        <button class="icon-btn" id="bSnapEdges" disabled>Ajustar bordes</button>
+        <button class="icon-btn" id="bRotQuad" disabled>Rotar 90°</button>
+        <button class="icon-btn" id="bPrintA4">Plantilla A4 1:1 (PDF)</button>
+      </div>
+    </section>
+
+    <!-- TAB 2: PLANO Y EXPORTACIÓN -->
+    <section class="tab-panel" id="tab-drawing">
+      <div class="canvas-wrap sheet-box">
+        <canvas id="resultCanvas"></canvas>
+        <div class="float-bar">
+          <div class="float-group" id="segView">
+            <button class="chip active" data-v="photo">Foto</button>
+            <button class="chip" data-v="mask">Máscara</button>
+            <button class="chip" data-v="none">Vector</button>
+          </div>
+          <div class="float-group">
+            <button class="chip active-blue" id="bToggleDims" title="Incluir cotas al exportar en PDF, SVG, DXF y PNG">Cotas</button>
+            <button class="chip" id="bMeasure" title="Medir distancia entre 2 puntos">Calibre</button>
+            <button class="chip active-green" id="bCalCota" style="display:none" title="Ajustar escala real usando la medida del calibre">Calibrar cota</button>
+            <button class="chip" id="bResetZoom" title="Reiniciar zoom">1:1</button>
+          </div>
+        </div>
+        <div class="empty-state" id="emptyResult" style="pointer-events:none">
+          <div class="empty-card" style="background:rgba(251,251,247,.95);color:#222428;border-color:#CFD2CA">
+            <h2>Tu plano aparecerá aquí</h2>
+            <p style="color:#696D75">Al encajar el marco se rectifica la perspectiva y se vectorizan líneas y arcos exactos en milímetros.</p>
+          </div>
+        </div>
+        <div class="spec-card" id="specCard">
+          <div class="spec-item"><span>Piezas</span><strong id="sParts">–</strong></div>
+          <div class="spec-item"><span>Mayor pieza</span><strong id="sBbox">–</strong></div>
+          <div class="spec-item"><span>Error / Ref</span><strong id="sErr">–</strong></div>
+          <div class="spec-item"><span>Resolución</span><strong id="sRes">–</strong></div>
+          <div class="spec-item"><span>Cámara h</span><strong id="sCam">–</strong></div>
+          <div class="spec-item"><span id="sOffLbl">Holgura</span><strong id="sOff">0.00 mm</strong></div>
+        </div>
+      </div>
+      <div class="quick-strip">
+        <input type="text" id="projQuick" list="projList" placeholder="Proyecto" aria-label="Subcarpeta de proyecto" style="width:112px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--sans);font-size:13px;font-weight:600">
+        <input type="text" id="fname" value="plantilla_tm" aria-label="Nombre archivo" style="width:116px;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);font-family:var(--mono);font-size:13px">
+        <button class="icon-btn accent" id="bPdf" disabled title="Exportar PDF vectorial A4 a escala 1:1">PDF 1:1</button>
+        <button class="icon-btn primary" id="bSvg" disabled>SVG</button>
+        <button class="icon-btn" id="bDxf" disabled>DXF</button>
+        <button class="icon-btn" id="bShare" disabled>Compartir</button>
+        <button class="icon-btn" id="bCloudUpload" disabled title="Subir foto + PDF + DXF + SVG + PNG a la subcarpeta del proyecto"><span class="cloud-dot" id="cloudDot"></span>Subir</button>
+        <button class="icon-btn" id="bSaveHist" disabled>Guardar</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: AJUSTES Y CALIBRACIÓN -->
+    <section class="tab-panel" id="tab-settings">
+      <div class="scroll-panel">
+        <datalist id="projList"></datalist>
+        <div class="card">
+          <h3>0. Carpeta compartida y Proyectos <span style="font-family:var(--mono);font-size:11px;color:var(--muted)" id="cloudBadge">Local</span></h3>
+          <div class="row">
+            <div class="field">
+              <label for="projName">Proyecto (subcarpeta)</label>
+              <input type="text" id="projName" list="projList" placeholder="Ej. Sector_Norte" value="General" style="font-family:var(--sans)">
+            </div>
+            <div class="field">
+              <label for="authorName">Usuario (iniciales)</label>
+              <input type="text" id="authorName" placeholder="Ej. JM" maxlength="12">
+            </div>
+          </div>
+          <div class="field">
+            <label for="cloudUrl">URL Google Apps Script (/exec)</label>
+            <input type="text" id="cloudUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px">
+          </div>
+          <div class="row" style="align-items:flex-end">
+            <div class="field">
+              <label for="cloudKey">Clave del equipo</label>
+              <input type="password" id="cloudKey" placeholder="Opcional" style="font-size:13px">
+            </div>
+            <button class="icon-btn" id="bCloudToggleKey" style="height:40px" title="Mostrar u ocultar clave">Ver</button>
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-item"><input type="checkbox" id="cloudAuto" checked>Auto-subir al guardar</label>
+            <label class="toggle-item"><input type="checkbox" id="cloudPhoto" checked>Subir foto original</label>
+            <label class="toggle-item"><input type="checkbox" id="cloudPng" checked>Subir plano PNG</label>
+            <label class="toggle-item"><input type="checkbox" id="cloudPrefix" checked>Fecha + usuario</label>
+          </div>
+          <div class="export-grid">
+            <button class="icon-btn accent" id="bCloudTest">Probar y leer proyectos</button>
+            <button class="icon-btn primary" id="bCloudSend" disabled>Subir captura ahora</button>
+            <button class="icon-btn" id="bCopyTeamLink">Copiar enlace equipo</button>
+            <button class="icon-btn" id="bImportTeamLink">Importar enlace</button>
+          </div>
+          <div class="cloud-banner" id="cloudInfo">Sin carpeta conectada: las capturas se guardan en el móvil. Pega la URL de <strong>Google Apps Script</strong> (o importa el enlace del equipo) para subir automáticamente a <strong>Google Drive / Proyecto</strong>.</div>
+        </div>
+
+        <div class="card">
+          <h3>1. Referencia / Marco <span style="font-family:var(--mono);font-size:11px;color:var(--blue)" id="refStatus">Manual</span></h3>
+          <div class="preset-grid" id="presetGrid">
+            <button class="preset-btn active" data-preset="linea"><strong>Linea Passepartout</strong><span>185×275 · 55 marcas</span></button>
+            <button class="preset-btn" data-preset="a4"><strong>Hoja DIN A4</strong><span>210×297 · sin marco</span></button>
+            <button class="preset-btn" data-preset="letter"><strong>Hoja US Letter</strong><span>215.9×279.4 mm</span></button>
+            <button class="preset-btn" data-preset="shaper"><strong>Shaper Trace</strong><span>173×263 mm</span></button>
+            <button class="preset-btn" data-preset="iso"><strong>Tarjeta ISO / DNI</strong><span>85.6×53.98 mm</span></button>
+            <button class="preset-btn" data-preset="custom"><strong>Personalizado</strong><span>Medidas libres</span></button>
+          </div>
+          <div class="row">
+            <div class="field"><label for="fw">Ancho (mm)</label><input type="number" id="fw" step="0.1" min="10" value="185"></div>
+            <div class="field"><label for="fh">Alto (mm)</label><input type="number" id="fh" step="0.1" min="10" value="275"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="partH">Altura pieza (mm)</label><input type="number" id="partH" step="0.5" min="0" value="0"></div>
+            <div class="field"><label for="camH">Altura cámara (mm)</label><input type="number" id="camH" step="10" min="80" max="2000" value="380"></div>
+          </div>
+          <div class="row" style="align-items:flex-end">
+            <div class="field"><label for="partScale">Escala pieza (%)</label><input type="number" id="partScale" step="0.05" min="50" max="150" value="100.00"></div>
+            <button class="icon-btn accent" id="bOpenCalCota" style="height:40px">Calibrar por cota</button>
+            <button class="icon-btn" id="bResetPartScale" style="height:40px">100%</button>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="usePts" checked>Usar pista de 55 marcas (Passepartout)</label>
+        </div>
+
+        <div class="card">
+          <h3>2. Detección de Pieza</h3>
+          <div class="seg-control" id="segPol">
+            <button data-v="line" class="active">Línea (boli)</button>
+            <button data-v="dark">Pieza oscura</button>
+            <button data-v="light">Pieza clara</button>
+          </div>
+          <div id="sensBox" style="display:flex;flex-direction:column;gap:10px">
+            <div class="slider-row">
+              <div class="slider-head"><span>Sensibilidad de trazo</span><output id="vSens">12</output></div>
+              <input type="range" id="sens" min="1" max="25" step="1" value="12">
+            </div>
+            <label class="toggle-item"><input type="checkbox" id="openLines" checked>Líneas abiertas / texto (esqueleto)</label>
+          </div>
+          <div id="thrBox" style="display:none;flex-direction:column;gap:10px">
+            <div class="slider-row">
+              <div class="slider-head"><span>Umbral de contraste</span><output id="vThr">128</output></div>
+              <input type="range" id="thr" min="5" max="250" step="1" value="128" disabled>
+            </div>
+            <label class="toggle-item"><input type="checkbox" id="thrAuto" checked>Umbral automático (Otsu)</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>3. Contorno, Holgura y Arcos</h3>
+          <div class="slider-row">
+            <div class="slider-head"><span>Holgura / Kerf (3D / Láser)</span><output id="vOffset">0.00 mm</output></div>
+            <input type="range" id="offsetMm" min="-2" max="2" step="0.05" value="0">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Simplificación (tolerancia)</span><output id="vTol">0.12 mm</output></div>
+            <input type="range" id="tol" min="0.03" max="1.0" step="0.01" value="0.12">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Área mínima</span><output id="vMin">20 mm²</output></div>
+            <input type="range" id="minA" min="0" max="500" step="5" value="20">
+          </div>
+          <div class="toggle-list">
+            <label class="toggle-item"><input type="checkbox" id="holes" checked>Agujeros</label>
+            <label class="toggle-item"><input type="checkbox" id="largest">Solo la mayor</label>
+            <label class="toggle-item"><input type="checkbox" id="edgeIgn" checked>Ignorar bordes</label>
+            <label class="toggle-item"><input type="checkbox" id="fit" checked>Líneas y arcos</label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4. Impresión PDF A4 1:1 y Calibración</h3>
+          <div class="row">
+            <div class="field">
+              <label for="pdfOrient">Orientación A4</label>
+              <select id="pdfOrient">
+                <option value="auto">Automática</option>
+                <option value="portrait">Vertical (210×297)</option>
+                <option value="landscape">Horizontal (297×210)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="calX">Escala X (%)</label>
+              <input type="number" id="calX" step="0.05" min="90" max="110" value="100.00">
+            </div>
+            <div class="field">
+              <label for="calY">Escala Y (%)</label>
+              <input type="number" id="calY" step="0.05" min="90" max="110" value="100.00">
+            </div>
+          </div>
+          <label class="toggle-item"><input type="checkbox" id="pdfCross" checked>Incluir cruz central y reglas de calibración 100 mm</label>
+          <details style="background:var(--surface-2);border-radius:9px;padding:9px 10px;font-size:12.5px">
+            <summary style="cursor:pointer;font-weight:600;color:var(--blue)">Asistente: calibrar desviación de impresora</summary>
+            <p style="margin:8px 0;color:var(--muted)">Imprime el PDF al 100%, mide las barras de 100 mm en papel con calibre o regla e introduce los milímetros reales:</p>
+            <div class="row" style="margin-bottom:8px">
+              <div class="field"><label for="measX">Medido X (mm)</label><input type="number" id="measX" step="0.1" min="85" max="115" value="100.0"></div>
+              <div class="field"><label for="measY">Medido Y (mm)</label><input type="number" id="measY" step="0.1" min="85" max="115" value="100.0"></div>
+            </div>
+            <div class="row">
+              <button class="icon-btn accent" id="bApplyCal" style="flex:1;justify-content:center">Calcular y aplicar</button>
+              <button class="icon-btn" id="bResetCal">100%</button>
+            </div>
+          </details>
+          <button class="icon-btn accent" id="bPdf2" disabled style="justify-content:center;padding:12px 10px;font-size:14.5px">Exportar PDF A4 1:1 (Vectorial)</button>
+        </div>
+
+        <div class="card">
+          <h3>5. Ajuste Fino y Otros Formatos</h3>
+          <div class="slider-row">
+            <div class="slider-head"><span>Margen a omitir</span><output id="vMargin">3.0 mm</output></div>
+            <input type="range" id="margin" min="0" max="15" step="0.5" value="3">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Suavizado previo</span><output id="vBlur">0.5 mm</output></div>
+            <input type="range" id="blur" min="0" max="2.5" step="0.1" value="0.5">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Cerrar huecos (morfología)</span><output id="vMorph">0.5 mm</output></div>
+            <input type="range" id="morph" min="0" max="4.0" step="0.1" value="0.5">
+          </div>
+          <label class="toggle-item" style="border:1px solid color-mix(in srgb,var(--blue) 45%,var(--line))"><input type="checkbox" id="exDims" checked>Exportar cotas en todos los formatos (PDF, SVG, DXF, PNG)</label>
+          <div class="toggle-list">
+            <label class="toggle-item"><input type="checkbox" id="flat">Compensar luz</label>
+            <label class="toggle-item"><input type="checkbox" id="exFrame">Exportar marco</label>
+            <label class="toggle-item"><input type="checkbox" id="exScaleBar" checked>Testigo 50 mm</label>
+            <label class="toggle-item"><input type="checkbox" id="darkToggle">Tema oscuro</label>
+          </div>
+          <div class="export-grid">
+            <button class="icon-btn primary" id="bSvg2" disabled>Descargar SVG</button>
+            <button class="icon-btn" id="bDxf2" disabled>Descargar DXF</button>
+          </div>
+          <button class="icon-btn" id="bPngBlueprint" disabled style="justify-content:center">Guardar plano PNG acotado</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORIAL OFFLINE -->
+    <section class="tab-panel" id="tab-history">
+      <div class="scroll-panel">
+        <div class="card">
+          <h3>Cola pendiente de subida (Drive) <button class="chip active-blue" id="bSyncQueue" style="padding:4px 8px">Sincronizar</button></h3>
+          <div id="queueList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div class="card">
+          <h3>Proyectos guardados en el dispositivo <button class="chip" id="bClearHist" style="color:var(--red)">Vaciar</button></h3>
+          <div id="histList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+        <div class="card">
+          <h3>Instalación 100% Offline</h3>
+          <p style="margin:0;font-size:13px;color:var(--muted)">
+            Esta aplicación funciona sin conexión a internet ni librerías externas. En <b>iPhone (Safari)</b>, pulsa <i>Compartir → Añadir a pantalla de inicio</i> cuando la abras desde un servidor local o GitHub Pages, o ábrela directamente desde la app <b>Archivos</b>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="photo">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg>
+      <span>Foto</span>
+    </button>
+    <button class="nav-btn" data-tab="drawing">
+      <svg viewBox="0 0 24 24"><path d="M4 18 L9 6 L20 9 L17 18 Z"/></svg>
+      <span>Plano</span>
+      <span class="nav-dot" id="navCount">0</span>
+    </button>
+    <button class="nav-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2"/></svg>
+      <span>Ajustes</span>
+    </button>
+    <button class="nav-btn" data-tab="history">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span>Historial</span>
+    </button>
+  </nav>
+</div>
+
+<!-- MODAL CÁMARA EN VIVO CON NIVELADOR -->
+<div class="modal" id="camModal" aria-hidden="true">
+  <div class="cam-stage">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="cam-overlay">
+      <div class="cam-guide" id="camGuide"></div>
+      <div class="level-hud" id="levelHud">
+        <div class="bubble-ring" id="bubbleRing"><div class="bubble-dot" id="bubbleDot"></div></div>
+        <span id="levelText">Nivel: esperando sensor</span>
+        <button class="chip active-blue" id="bEnableGyro" style="display:none;padding:3px 7px;font-size:11px">Activar</button>
+      </div>
+    </div>
+  </div>
+  <div class="cam-controls">
+    <button class="icon-btn" id="bCamCancel" style="background:#222;color:#fff;border-color:#444">Cerrar</button>
+    <button class="shutter" id="bCamShoot" aria-label="Hacer foto"></button>
+    <button class="icon-btn" id="bCamNative" style="background:#222;color:#fff;border-color:#444">Nativa</button>
+  </div>
+</div>
+
+<!-- MODAL CALIBRACIÓN DIRECTA POR COTA CONOCIDA -->
+<div class="dialog-backdrop" id="calScaleModal" aria-hidden="true">
+  <div class="dialog-box">
+    <h3>Calibrar escala por cota real</h3>
+    <p id="calModalDesc">Mide con el calibre real la distancia entre los dos puntos seleccionados para eliminar cualquier desfase de paralaje o lente.</p>
+    <div class="row">
+      <div class="field">
+        <label for="calMeasuredInput">En plano (mm)</label>
+        <input type="number" id="calMeasuredInput" step="0.01" readonly style="opacity:.75">
+      </div>
+      <div class="field">
+        <label for="calRealInput">Medida real (mm)</label>
+        <input type="number" id="calRealInput" step="0.1" min="0.5" max="1000" placeholder="Ej. 100.0">
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:4px">
+      <button class="icon-btn" id="bCalCancel">Cancelar</button>
+      <button class="icon-btn accent" id="bCalConfirm">Aplicar escala</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ==========================================================================
+   TemplateMatic 2000 by Cubic v1.0
+   Motor completo 100% en JavaScript puro (sin OpenCV, sin CDN, sin anuncios)
+   ========================================================================== */
+
+const $ = id => document.getElementById(id);
+const MAX_WORK = 1800;
+const MAX_RECT = 2200;
+
+const PRESETS = {
+  linea:  { name:'Linea Passepartout', w:185,   h:275,   t:4.0, hasDots:true  },
+  a4:     { name:'Hoja DIN A4',        w:210,   h:297,   t:0.0, hasDots:false },
+  letter: { name:'Hoja US Letter',     w:215.9, h:279.4, t:0.0, hasDots:false },
+  shaper: { name:'Shaper Trace',       w:173,   h:263,   t:3.0, hasDots:false },
+  iso:    { name:'Tarjeta ISO / DNI',  w:85.6,  h:53.98, t:0.8, hasDots:false },
+  custom: { name:'Personalizado',      w:185,   h:275,   t:0.0, hasDots:false }
+};
+
+/* Exact 55 code-track marks of Linea Passepartout (z = 4 mm) */
+const LINEA_FRAME = {
+  w:185, h:275, t:4,
+  dots:[
+    [7.5,-7.0,6.18],[17.5,-7.0,6.18],[30.0,-7.0,8.74],[42.5,-7.0,6.18],[67.5,-7.0,10.7],[87.5,-7.0,6.18],[102.5,-7.0,10.7],[122.5,-7.0,10.7],[137.5,-7.0,6.18],[152.5,-7.0,10.7],[167.5,-7.0,6.18],[182.5,-7.0,6.18],
+    [192.0,7.5,6.18],[192.0,25.0,8.74],[192.0,37.5,6.18],[192.0,52.5,10.7],[192.0,72.5,6.18],[192.0,82.5,6.18],[192.0,97.5,6.18],[192.0,110.0,8.74],[192.0,127.5,10.7],[192.0,145.0,8.74],[192.0,162.5,10.7],[192.0,190.0,8.74],[192.0,207.5,6.18],[192.0,232.5,10.7],[192.0,252.5,10.7],[192.0,272.5,6.18],
+    [172.5,282.0,6.18],[152.5,282.0,6.18],[142.5,282.0,6.18],[127.5,282.0,6.18],[110.0,282.0,8.74],[87.5,282.0,6.18],[77.5,282.0,6.18],[57.5,282.0,6.18],[37.5,282.0,6.18],[25.0,282.0,8.74],[10.0,282.0,8.74],
+    [-7.0,272.5,6.18],[-7.0,255.0,8.74],[-7.0,232.5,10.7],[-7.0,215.0,8.74],[-7.0,202.5,6.18],[-7.0,190.0,8.74],[-7.0,167.5,6.18],[-7.0,152.5,10.7],[-7.0,127.5,6.18],[-7.0,110.0,8.74],[-7.0,97.5,6.18],[-7.0,77.5,6.18],[-7.0,57.5,10.7],[-7.0,42.5,6.18],[-7.0,30.0,8.74],[-7.0,10.0,8.74]
+  ]
+};
+const WIN_MODEL = [{x:0,y:0},{x:185,y:0},{x:185,y:275},{x:0,y:275}];
+const OUTER_MODEL = [{x:-32,y:-32},{x:217,y:-32},{x:217,y:307},{x:-32,y:307}];
+
+const S = {
+  preset:'linea',
+  img:null,
+  workCanvas:null, workRGBA:null, wW:0, wH:0, gray:null,
+  corners:null, cands:[], candIdx:0, reg:null,
+  warpedCanvas:null, warpedGray:null, warpW:0, warpH:0, ppm:0, dims:null, rectKey:'',
+  maskCanvas:null,
+  paths:[],
+  view:'photo', pol:'line', thrMode:'auto', otsu:128,
+  drag:-1, hover:-1, grab:{dx:0,dy:0},
+  // Result zoom/pan & caliper
+  rzoom:1, rpanX:0, rpanY:0,
+  measureMode:false, mPts:[],
+  camStream:null,
+  activeTab:'photo'
+};
+
+/* ---------- Persist settings ---------- */
+const PERSIST = ['projName','authorName','cloudUrl','cloudKey','cloudAuto','cloudPhoto','cloudPng','cloudPrefix','fw','fh','partH','camH','partScale','usePts','sens','openLines','thrAuto','thr','offsetMm','tol','minA','holes','largest','edgeIgn','fit','margin','blur','morph','flat','exFrame','exScaleBar','exDims','fname','pdfOrient','calX','calY','pdfCross'];
+function saveSettings(){
+  try{
+    const o = { preset:S.preset, pol:S.pol, dark:$('darkToggle').checked };
+    PERSIST.forEach(k=>{ const e=$(k); o[k] = e.type==='checkbox' ? e.checked : e.value; });
+    localStorage.setItem('templateMaticSettings', JSON.stringify(o));
+  }catch(e){}
+}
+function loadSettings(){
+  try{
+    const o = JSON.parse(localStorage.getItem('templateMaticSettings') || localStorage.getItem('lineaProSettings') || 'null');
+    if(!o) return;
+    if(o.preset && PRESETS[o.preset]) S.preset = o.preset;
+    PERSIST.forEach(k=>{
+      if(o[k]===undefined) return;
+      const e=$(k);
+      if(e.type==='checkbox') e.checked = !!o[k];
+      else e.value = o[k];
+    });
+    if(o.pol) S.pol = o.pol;
+    if(o.dark){ $('darkToggle').checked = true; document.documentElement.setAttribute('data-theme','dark'); }
+  }catch(e){}
+}
+
+/* ---------- Linear Algebra & Homography (Normalized DLT) ---------- */
+function solveN(M, b){
+  const n = b.length;
+  const A = M.map((r,i)=>[...r, b[i]]);
+  for(let c=0;c<n;c++){
+    let p=c;
+    for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[p][c])) p=r;
+    if(Math.abs(A[p][c])<1e-12) return null;
+    if(p!==c){ const tmp=A[c]; A[c]=A[p]; A[p]=tmp; }
+    const piv = A[c][c];
+    for(let k=c;k<=n;k++) A[c][k] /= piv;
+    for(let r=0;r<n;r++){
+      if(r===c) continue;
+      const f = A[r][c];
+      for(let k=c;k<=n;k++) A[r][k] -= f*A[c][k];
+    }
+  }
+  return A.map(r=>r[n]);
+}
+function mat3Mul(A, B){
+  const C = new Array(9);
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++){
+    C[r*3+c] = A[r*3]*B[c] + A[r*3+1]*B[3+c] + A[r*3+2]*B[6+c];
+  }
+  return C;
+}
+function normPts(pts){
+  const n = pts.length;
+  let mx=0, my=0;
+  for(let i=0;i<n;i++){ mx+=pts[i].x; my+=pts[i].y; }
+  mx/=n; my/=n;
+  let md=0;
+  for(let i=0;i<n;i++) md += Math.hypot(pts[i].x-mx, pts[i].y-my);
+  md /= n;
+  const s = Math.SQRT2 / Math.max(md, 1e-9);
+  return {
+    pts: pts.map(p=>({x:s*(p.x-mx), y:s*(p.y-my)})),
+    s, mx, my
+  };
+}
+function homFit(src, dst){
+  const n = src.length;
+  if(n < 4) return null;
+  const sn = normPts(src), dn = normPts(dst);
+  const M = Array.from({length:8}, ()=>new Array(8).fill(0));
+  const b = new Array(8).fill(0);
+  for(let k=0;k<n;k++){
+    const x = sn.pts[k].x, y = sn.pts[k].y;
+    const u = dn.pts[k].x, v = dn.pts[k].y;
+    const r1 = [x, y, 1, 0, 0, 0, -u*x, -u*y];
+    const r2 = [0, 0, 0, x, y, 1, -v*x, -v*y];
+    for(let i=0;i<8;i++){
+      b[i] += r1[i]*u + r2[i]*v;
+      for(let j=0;j<8;j++) M[i][j] += r1[i]*r1[j] + r2[i]*r2[j];
+    }
+  }
+  const h = solveN(M, b);
+  if(!h) return null;
+  const Hn = [...h, 1];
+  const Ts = [sn.s, 0, -sn.s*sn.mx, 0, sn.s, -sn.s*sn.my, 0, 0, 1];
+  const TdInv = [1/dn.s, 0, dn.mx, 0, 1/dn.s, dn.my, 0, 0, 1];
+  const H = mat3Mul(TdInv, mat3Mul(Hn, Ts));
+  if(Math.abs(H[8]) > 1e-12){ const s = 1/H[8]; for(let i=0;i<9;i++) H[i]*=s; }
+  return H;
+}
+function projH(H, x, y){
+  const w = H[6]*x + H[7]*y + H[8];
+  return { x:(H[0]*x + H[1]*y + H[2])/w, y:(H[3]*x + H[4]*y + H[5])/w };
+}
+function invH(m){
+  const [a,b,c,d,e,f,g,h,i] = m;
+  const A=e*i-f*h, B=-(d*i-f*g), Cc=d*h-e*g;
+  const det = a*A + b*B + c*Cc;
+  if(Math.abs(det)<1e-15) return null;
+  return [
+    A/det, -(b*i-c*h)/det, (b*f-c*e)/det,
+    B/det, (a*i-c*g)/det, -(a*f-c*d)/det,
+    Cc/det, -(a*h-b*g)/det, (a*e-b*d)/det
+  ];
+}
+
+/* ---------- Pure JS Image Processing Primitives ---------- */
+function blurGray(src, W, H, radius){
+  const r = Math.max(0, Math.round(radius));
+  if(r <= 0) return new Float32Array(src);
+  // 2-pass separable box blur closely approximates Gaussian in O(W*H)
+  let cur = new Float32Array(src);
+  let tmp = new Float32Array(W*H);
+  const k = 2*r + 1;
+  for(let pass=0;pass<2;pass++){
+    // Horizontal
+    for(let y=0;y<H;y++){
+      const row = y*W;
+      let sum = 0;
+      for(let dx=-r;dx<=r;dx++) sum += cur[row + Math.max(0, Math.min(W-1, dx))];
+      for(let x=0;x<W;x++){
+        tmp[row+x] = sum / k;
+        const xAdd = Math.min(W-1, x+r+1);
+        const xSub = Math.max(0, x-r);
+        sum += cur[row+xAdd] - cur[row+xSub];
+      }
+    }
+    // Vertical
+    for(let x=0;x<W;x++){
+      let sum = 0;
+      for(let dy=-r;dy<=r;dy++) sum += tmp[Math.max(0, Math.min(H-1, dy))*W + x];
+      for(let y=0;y<H;y++){
+        cur[y*W+x] = sum / k;
+        const yAdd = Math.min(H-1, y+r+1);
+        const ySub = Math.max(0, y-r);
+        sum += tmp[yAdd*W+x] - tmp[ySub*W+x];
+      }
+    }
+  }
+  return cur;
+}
+
+function buildIntegral(src, W, H){
+  const W1 = W + 1;
+  const sat = new Float64Array(W1 * (H + 1));
+  for(let y=0;y<H;y++){
+    let rowSum = 0;
+    const sOff = y*W, dOff = (y+1)*W1, pOff = y*W1;
+    for(let x=0;x<W;x++){
+      rowSum += src[sOff+x];
+      sat[dOff+x+1] = sat[pOff+x+1] + rowSum;
+    }
+  }
+  return sat;
+}
+
+function adaptiveMeanThresh(gray, W, H, blockSize, C, invert){
+  const r = Math.max(1, (blockSize|0) >> 1);
+  const sat = buildIntegral(gray, W, H);
+  const W1 = W + 1;
+  const out = new Uint8Array(W*H);
+  for(let y=0;y<H;y++){
+    const y0 = Math.max(0, y-r), y1 = Math.min(H-1, y+r);
+    const r0 = y0*W1, r1 = (y1+1)*W1;
+    const h = y1 - y0 + 1;
+    const row = y*W;
+    for(let x=0;x<W;x++){
+      const x0 = Math.max(0, x-r), x1 = Math.min(W-1, x+r);
+      const area = (x1 - x0 + 1) * h;
+      const mean = (sat[r1+x1+1] - sat[r0+x1+1] - sat[r1+x0] + sat[r0+x0]) / area;
+      const v = gray[row+x];
+      out[row+x] = invert ? (v < mean - C ? 1 : 0) : (v > mean - C ? 1 : 0);
+    }
+  }
+  return out;
+}
+
+function otsuThreshold(gray, W, H, rx, ry, rw, rh){
+  const hist = new Uint32Array(256);
+  let total = 0;
+  for(let y=ry;y<ry+rh;y++){
+    const off = y*W;
+    for(let x=rx;x<rx+rw;x++){
+      const v = Math.max(0, Math.min(255, Math.round(gray[off+x])));
+      hist[v]++; total++;
+    }
+  }
+  if(!total) return 128;
+  let sum = 0;
+  for(let i=0;i<256;i++) sum += i*hist[i];
+  let sumB=0, wB=0, maxVar=-1, best=128;
+  for(let t=0;t<256;t++){
+    wB += hist[t]; if(!wB) continue;
+    const wF = total - wB; if(!wF) break;
+    sumB += t*hist[t];
+    const mB = sumB/wB, mF = (sum-sumB)/wF;
+    const v = wB*wF*(mB-mF)*(mB-mF);
+    if(v > maxVar){ maxVar=v; best=t; }
+  }
+  return best;
+}
+
+/* Circular morphology via fast 2-pass Chamfer (3-4) distance transform */
+function chamferDist(bin, W, H, targetVal){
+  const INF = 1e6;
+  const d = new Int32Array(W*H);
+  for(let i=0;i<W*H;i++) d[i] = (bin[i]===targetVal) ? 0 : INF;
+  for(let y=0;y<H;y++){
+    const r = y*W;
+    for(let x=0;x<W;x++){
+      let v = d[r+x]; if(!v) continue;
+      if(x>0) v = Math.min(v, d[r+x-1]+3);
+      if(y>0){
+        v = Math.min(v, d[r-W+x]+3);
+        if(x>0) v = Math.min(v, d[r-W+x-1]+4);
+        if(x<W-1) v = Math.min(v, d[r-W+x+1]+4);
+      }
+      d[r+x] = v;
+    }
+  }
+  for(let y=H-1;y>=0;y--){
+    const r = y*W;
+    for(let x=W-1;x>=0;x--){
+      let v = d[r+x]; if(!v) continue;
+      if(x<W-1) v = Math.min(v, d[r+x+1]+3);
+      if(y<H-1){
+        v = Math.min(v, d[r+W+x]+3);
+        if(x<W-1) v = Math.min(v, d[r+W+x+1]+4);
+        if(x>0) v = Math.min(v, d[r+W+x-1]+4);
+      }
+      d[r+x] = v;
+    }
+  }
+  return d;
+}
+function morphDilate(bin, W, H, rPx){
+  if(rPx < 0.5) return bin;
+  const dist = chamferDist(bin, W, H, 1);
+  const lim = Math.round(rPx * 3);
+  const out = new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++) out[i] = dist[i] <= lim ? 1 : 0;
+  return out;
+}
+function morphErode(bin, W, H, rPx){
+  if(rPx < 0.5) return bin;
+  const dist = chamferDist(bin, W, H, 0);
+  const lim = Math.round(rPx * 3);
+  const out = new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++) out[i] = dist[i] > lim ? 1 : 0;
+  return out;
+}
+function morphClose(bin, W, H, rPx){ return morphErode(morphDilate(bin, W, H, rPx), W, H, rPx); }
+function morphOpen(bin, W, H, rPx){ return morphDilate(morphErode(bin, W, H, rPx), W, H, rPx); }
+
+/* Remove border-touching blobs and tiny crumbs */
+function cleanBlobs(bin, W, H, rx, ry, rw, rh, tol, minAreaPx, ignoreBorder){
+  const vis = new Uint8Array(W*H);
+  const stack = new Int32Array(W*H);
+  const comp = new Int32Array(W*H);
+  const xMinLim = rx + tol, yMinLim = ry + tol;
+  const xMaxLim = rx + rw - 1 - tol, yMaxLim = ry + rh - 1 - tol;
+  for(let y=ry;y<ry+rh;y++){
+    for(let x=rx;x<rx+rw;x++){
+      const idx = y*W + x;
+      if(!bin[idx] || vis[idx]) continue;
+      let sp=0, cp=0, touch=false;
+      stack[sp++] = idx; vis[idx] = 1;
+      while(sp > 0){
+        const k = stack[--sp];
+        comp[cp++] = k;
+        const cx = k % W, cy = (k / W) | 0;
+        if(cx<=xMinLim || cy<=yMinLim || cx>=xMaxLim || cy>=yMaxLim) touch = true;
+        if(cx>0 && bin[k-1] && !vis[k-1]){ vis[k-1]=1; stack[sp++]=k-1; }
+        if(cx<W-1 && bin[k+1] && !vis[k+1]){ vis[k+1]=1; stack[sp++]=k+1; }
+        if(cy>0 && bin[k-W] && !vis[k-W]){ vis[k-W]=1; stack[sp++]=k-W; }
+        if(cy<H-1 && bin[k+W] && !vis[k+W]){ vis[k+W]=1; stack[sp++]=k+W; }
+      }
+      if((ignoreBorder && touch) || cp < minAreaPx){
+        for(let j=0;j<cp;j++) bin[comp[j]] = 0;
+      }
+    }
+  }
+}
+
+/* ---------- Marching Squares Exact Closed Contours ---------- */
+const MS_CASES = [
+  null,
+  [['L','B']], [['B','R']], [['L','R']], [['R','T']],
+  [['L','B'],['R','T']], [['B','T']], [['L','T']], [['T','L']],
+  [['T','B']], [['T','L'],['B','R']], [['T','R']], [['R','L']],
+  [['R','B']], [['B','L']], null
+];
+function extractLoops(bin, W, H){
+  const stride = 2*W + 3;
+  const keyOf = (x, y, s) => {
+    const gx = s==='L' ? 2*x : (s==='R' ? 2*x+2 : 2*x+1);
+    const gy = s==='T' ? 2*y : (s==='B' ? 2*y+2 : 2*y+1);
+    return (gy + 2) * stride + (gx + 2);
+  };
+  const nextMap = new Map();
+  for(let y=-1;y<H;y++){
+    const r0 = y>=0 ? y*W : -1;
+    const r1 = (y+1)<H ? (y+1)*W : -1;
+    for(let x=-1;x<W;x++){
+      const tl = (r0>=0 && x>=0) ? bin[r0+x] : 0;
+      const tr = (r0>=0 && x+1<W) ? bin[r0+x+1] : 0;
+      const br = (r1>=0 && x+1<W) ? bin[r1+x+1] : 0;
+      const bl = (r1>=0 && x>=0) ? bin[r1+x] : 0;
+      const c = (tl<<3) | (tr<<2) | (br<<1) | bl;
+      const segs = MS_CASES[c];
+      if(!segs) continue;
+      for(let i=0;i<segs.length;i++){
+        nextMap.set(keyOf(x,y,segs[i][0]), keyOf(x,y,segs[i][1]));
+      }
+    }
+  }
+  const vis = new Set();
+  const loops = [];
+  for(const start of nextMap.keys()){
+    if(vis.has(start)) continue;
+    const pts = [];
+    let cur = start;
+    while(cur !== undefined && !vis.has(cur)){
+      vis.add(cur);
+      const gx = (cur % stride) - 2;
+      const gy = ((cur / stride) | 0) - 2;
+      pts.push([gx * 0.5, gy * 0.5]);
+      cur = nextMap.get(cur);
+    }
+    if(pts.length < 4) continue;
+    let area2 = 0;
+    for(let i=0;i<pts.length;i++){
+      const a = pts[i], b = pts[(i+1)%pts.length];
+      area2 += a[0]*b[1] - b[0]*a[1];
+    }
+    loops.push({ pts, signedArea: area2 * 0.5 });
+  }
+  return loops;
+}
+
+/* ---------- Geometry Helpers ---------- */
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function orderQuad(p){
+  const cx=p.reduce((a,q)=>a+q.x,0)/4, cy=p.reduce((a,q)=>a+q.y,0)/4;
+  const s=p.slice().sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+  let i0=0,best=1e18;
+  s.forEach((q,i)=>{ if(q.x+q.y<best){best=q.x+q.y;i0=i;} });
+  return [0,1,2,3].map(i=>s[(i0+i)%4]);
+}
+function quadAspect(q){ return (dist(q[0],q[1])+dist(q[2],q[3]))/(dist(q[1],q[2])+dist(q[3],q[0])); }
+function quadArea(q){ let a=0; for(let i=0;i<4;i++){const p=q[i],n=q[(i+1)%4]; a+=p.x*n.y-n.x*p.y;} return Math.abs(a)/2; }
+function rotQuad(q){ return [q[3],q[0],q[1],q[2]]; }
+function frameDims(){ const w=parseFloat($('fw').value), h=parseFloat($('fh').value); return (w>0&&h>0)?{w,h}:null; }
+function fitOrientation(q){
+  const d=frameDims(); if(!d) return q;
+  const a=Math.log(quadAspect(q)), t=Math.log(d.w/d.h);
+  return Math.abs(a-t) > Math.abs(a+t) ? rotQuad(q) : q;
+}
+function isConvexQuad(q){
+  let sgn = 0;
+  for(let i=0;i<4;i++){
+    const a=q[i], b=q[(i+1)%4], c=q[(i+2)%4];
+    const cr = (b.x-a.x)*(c.y-b.y) - (b.y-a.y)*(c.x-b.x);
+    if(Math.abs(cr)<1e-6) return false;
+    const s = cr>0 ? 1 : -1;
+    if(sgn && s!==sgn) return false;
+    sgn = s;
+  }
+  return true;
+}
+function fitLine(pts){
+  let mx=0,my=0; pts.forEach(p=>{mx+=p.x;my+=p.y;}); mx/=pts.length; my/=pts.length;
+  let sxx=0,sxy=0,syy=0; pts.forEach(p=>{const dx=p.x-mx,dy=p.y-my; sxx+=dx*dx; sxy+=dx*dy; syy+=dy*dy;});
+  const th=0.5*Math.atan2(2*sxy,sxx-syy);
+  return {x:mx,y:my,dx:Math.cos(th),dy:Math.sin(th)};
+}
+const lineDist=(l,p)=>Math.abs((p.x-l.x)*l.dy-(p.y-l.y)*l.dx);
+function intersect(a,b){
+  const den=a.dx*b.dy-a.dy*b.dx; if(Math.abs(den)<1e-9) return null;
+  const s=((b.x-a.x)*b.dy-(b.y-a.y)*b.dx)/den;
+  return {x:a.x+s*a.dx, y:a.y+s*a.dy};
+}
+function refineQuad(q,P){
+  const lines=[];
+  for(let k=0;k<4;k++){
+    const a=q[k], b=q[(k+1)%4], L=dist(a,b), ux=(b.x-a.x)/L, uy=(b.y-a.y)/L;
+    let sel=P.filter(p=>{
+      const t=((p.x-a.x)*ux+(p.y-a.y)*uy)/L;
+      const n=Math.abs((p.x-a.x)*-uy+(p.y-a.y)*ux);
+      return t>0.12 && t<0.88 && n<Math.max(3,0.03*L);
+    });
+    if(sel.length<10) return q;
+    let l=fitLine(sel);
+    const sel2=sel.filter(p=>lineDist(l,p)<2+0.004*L);
+    if(sel2.length>=10) l=fitLine(sel2);
+    lines.push(l);
+  }
+  const r=[];
+  for(let k=0;k<4;k++){
+    const c=intersect(lines[(k+3)%4],lines[k]);
+    if(!c || dist(c,q[k])>0.12*Math.min(dist(q[k],q[(k+1)%4]),dist(q[k],q[(k+3)%4]))) return q;
+    r.push(c);
+  }
+  return r;
+}
+function pointInPoly(p,P){
+  let c=false;
+  for(let i=0,j=P.length-1;i<P.length;j=i++){
+    const a=P[i],b=P[j];
+    if(((a[1]>p[1])!==(b[1]>p[1])) && (p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])) c=!c;
+  }
+  return c;
+}
+function smoothPts(P,closed,w=3){
+  const n=P.length; if(n<5) return P.slice();
+  return P.map((p,i)=>{
+    if(!closed && (i<w || i>=n-w)) return p;
+    let sx=0,sy=0,c=0;
+    for(let k=-w;k<=w;k++){ const q=P[closed?(i+k+n)%n:i+k]; sx+=q[0]; sy+=q[1]; c++; }
+    return [sx/c,sy/c];
+  });
+}
+function rdp(P,eps){
+  const n=P.length; if(n<3) return P.slice();
+  const keep=new Uint8Array(n); keep[0]=keep[n-1]=1; const st=[[0,n-1]];
+  while(st.length){
+    const [a,b]=st.pop(); let md=-1,mi=-1;
+    const A=P[a],B=P[b], dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1e-9;
+    for(let i=a+1;i<b;i++){
+      const d=Math.abs((P[i][0]-A[0])*dy-(P[i][1]-A[1])*dx)/L;
+      if(d>md){md=d;mi=i;}
+    }
+    if(md>eps){ keep[mi]=1; st.push([a,mi],[mi,b]); }
+  }
+  return P.filter((p,i)=>keep[i]);
+}
+function rdpClosed(P,eps){
+  if(P.length<4) return P.slice();
+  let fi=0,fd=-1;
+  for(let i=1;i<P.length;i++){
+    const d=Math.hypot(P[i][0]-P[0][0],P[i][1]-P[0][1]);
+    if(d>fd){fd=d;fi=i;}
+  }
+  const a=rdp(P.slice(0,fi+1),eps), b=rdp(P.slice(fi).concat([P[0]]),eps);
+  return a.concat(b.slice(1,-1));
+}
+function polyPerimeter(P){
+  let L=0;
+  for(let i=0;i<P.length;i++){
+    const a=P[i], b=P[(i+1)%P.length];
+    L += Math.hypot(b[0]-a[0], b[1]-a[1]);
+  }
+  return L;
+}
+
+/* ---------- Kerf / Tolerance Offset (miter-clamped along normals) ---------- */
+function offsetPolygon(P, delta){
+  if(Math.abs(delta) < 1e-4 || P.length < 3) return P;
+  const n = P.length;
+  // Determine winding in Y-down: positive area => CW (outer), negative => CCW (hole)
+  // Outward normal of edge a->b when CW is (dy, -dx)/L. For CCW hole, same formula points INTO hole (shrinking hole on +delta).
+  const out = [];
+  for(let i=0;i<n;i++){
+    const prev = P[(i-1+n)%n], cur = P[i], next = P[(i+1)%n];
+    const e1x = cur[0]-prev[0], e1y = cur[1]-prev[1], l1 = Math.hypot(e1x,e1y)||1;
+    const e2x = next[0]-cur[0], e2y = next[1]-cur[1], l2 = Math.hypot(e2x,e2y)||1;
+    const n1x = e1y/l1, n1y = -e1x/l1;
+    const n2x = e2y/l2, n2y = -e2x/l2;
+    let bx = n1x + n2x, by = n1y + n2y;
+    const bl = Math.hypot(bx, by);
+    if(bl < 1e-5){
+      out.push([cur[0] + n1x*delta, cur[1] + n1y*delta]);
+    }else{
+      bx /= bl; by /= bl;
+      const dot = Math.max(0.4, bx*n1x + by*n1y); // clamp miter to 2.5x
+      const d = delta / dot;
+      out.push([cur[0] + bx*d, cur[1] + by*d]);
+    }
+  }
+  return out;
+}
+
+/* ---------- Arc & Line Fitting (Kasa Circle + Least Squares Line) ---------- */
+function arcSweep(c,p0,q,p1){
+  const a0=Math.atan2(p0[1]-c.y,p0[0]-c.x), aq=Math.atan2(q[1]-c.y,q[0]-c.x), a1=Math.atan2(p1[1]-c.y,p1[0]-c.x);
+  const T=2*Math.PI, m=v=>((v%T)+T)%T, sp=m(a1-a0);
+  return m(aq-a0)<sp ? sp : sp-T;
+}
+function lsLine(Q,i,j){
+  let mx=0,my=0,n=j-i+1;
+  for(let k=i;k<=j;k++){mx+=Q[k][0];my+=Q[k][1];} mx/=n; my/=n;
+  let sxx=0,sxy=0,syy=0;
+  for(let k=i;k<=j;k++){const dx=Q[k][0]-mx,dy=Q[k][1]-my; sxx+=dx*dx; sxy+=dx*dy; syy+=dy*dy;}
+  const th=0.5*Math.atan2(2*sxy,sxx-syy);
+  return {x:mx,y:my,dx:Math.cos(th),dy:Math.sin(th)};
+}
+function lsCircle(Q,i,j){
+  let mx=0,my=0,n=j-i+1;
+  for(let k=i;k<=j;k++){mx+=Q[k][0];my+=Q[k][1];} mx/=n; my/=n;
+  let suu=0,suv=0,svv=0,suuu=0,svvv=0,suvv=0,svuu=0;
+  for(let k=i;k<=j;k++){
+    const u=Q[k][0]-mx,v=Q[k][1]-my;
+    suu+=u*u; suv+=u*v; svv+=v*v; suuu+=u*u*u; svvv+=v*v*v; suvv+=u*v*v; svuu+=v*u*u;
+  }
+  const det=suu*svv-suv*suv; if(Math.abs(det)<1e-12) return null;
+  const b1=0.5*(suuu+suvv), b2=0.5*(svvv+svuu), uc=(b1*svv-b2*suv)/det, vc=(suu*b2-suv*b1)/det;
+  return {x:uc+mx,y:vc+my,r:Math.sqrt(Math.max(0,uc*uc+vc*vc+(suu+svv)/n))};
+}
+const lineDistP=(l,p)=>Math.abs((p[0]-l.x)*l.dy-(p[1]-l.y)*l.dx);
+
+function fitSegments(P,closed,tol){
+  let Q=P.slice(); if(Q.length<5) return null;
+  const n0=Q.length;
+  const sp=Math.max(1e-6, Q.reduce((a,p,i)=>i?a+Math.hypot(p[0]-Q[i-1][0],p[1]-Q[i-1][1]):0,0)/(n0-1));
+  const kw=Math.max(3,Math.round(0.6/sp));
+  const at=k=>Q[closed?((k%n0)+n0)%n0:Math.max(0,Math.min(n0-1,k))];
+  const turnAt=k=>{
+    const a=at(k-kw),b=at(k),c=at(k+kw), v1=[b[0]-a[0],b[1]-a[1]], v2=[c[0]-b[0],c[1]-b[1]];
+    return Math.abs(Math.atan2(v1[0]*v2[1]-v1[1]*v2[0],v1[0]*v2[0]+v1[1]*v2[1]));
+  };
+  const turn=new Float32Array(n0);
+  for(let k=0;k<n0;k++) turn[k]=(!closed&&(k<kw||k>=n0-kw))?0:turnAt(k);
+  let corners=[];
+  for(let k=0;k<n0;k++){
+    if(turn[k]<0.6) continue;
+    let mx=true;
+    for(let d=-kw;d<=kw;d++){
+      if(!d) continue;
+      const j=closed?((k+d)%n0+n0)%n0:k+d;
+      if(j<0||j>=n0) continue;
+      if(turn[j]>turn[k]||(turn[j]===turn[k]&&d<0)){mx=false;break;}
+    }
+    if(mx) corners.push(k);
+  }
+  if(closed){
+    let st;
+    if(corners.length) st=corners[0];
+    else { st=0; let mn=1e9; for(let k=0;k<n0;k++) if(turn[k]<mn){mn=turn[k];st=k;} }
+    Q=Q.slice(st).concat(Q.slice(0,st)); Q.push(Q[0]);
+    corners=corners.map(k=>(k-st+n0)%n0).sort((x,y)=>x-y);
+    if(corners.length) corners.push(n0);
+  }
+  const last=Q.length-1, isC=new Set(corners);
+  const cut=[0]; corners.forEach(k=>{ if(k>0 && k<last) cut.push(k); }); cut.push(last);
+  const skip=Math.max(2,Math.round(0.35/sp));
+  const lineOk=(i,j)=>{ const l=lsLine(Q,i,j); for(let k=i;k<=j;k++) if(lineDistP(l,Q[k])>tol) return false; return true; };
+  const arcDev=(i,j)=>{
+    if(j-i<6) return true;
+    const c=lsCircle(Q,i,j); if(!c||c.r>5000) return true;
+    if(Math.abs(arcSweep(c,Q[i],Q[(i+j)>>1],Q[j]))>1.6*Math.PI) return false;
+    for(let k=i;k<=j;k++) if(Math.abs(Math.hypot(Q[k][0]-c.x,Q[k][1]-c.y)-c.r)>tol) return false;
+    return true;
+  };
+  const grow=(fn,i,end)=>{
+    let good=i+1, step=4, bad=-1;
+    for(;;){
+      const t=Math.min(i+step,end);
+      if(fn(i,t)){ good=t; if(t===end) return good; step*=2; }
+      else { bad=t; break; }
+    }
+    while(bad-good>1){ const m=(good+bad)>>1; if(fn(i,m)) good=m; else bad=m; }
+    return good;
+  };
+  const cornerIdx=k=> closed ? (corners.length>0 && (k===0||k===last||isC.has(k))) : (k>0 && k<last);
+  const segs=[];
+  for(let r=0;r<cut.length-1;r++){
+    let i=cut[r]+(cornerIdx(cut[r])?skip:0);
+    const end=cut[r+1]-(cornerIdx(cut[r+1])?skip:0);
+    if(end-i<2) continue;
+    while(i<end){
+      const jl=grow(lineOk,i,end), ja=grow(arcDev,i,end);
+      let arc=null;
+      if(ja-i>=6 && (ja-i)>1.25*(jl-i)){
+        const c=lsCircle(Q,i,ja);
+        if(c && c.r<3000 && c.r>0.3){
+          const s=arcSweep(c,Q[i],Q[(i+ja)>>1],Q[ja]);
+          const sag=c.r*(1-Math.cos(Math.min(Math.PI,Math.abs(s))/2));
+          if(sag>=1.5*tol) arc={t:'A',c,r:c.r,dir:Math.sign(s),i0:i,i1:ja};
+        }
+      }
+      if(arc){ segs.push(arc); i=ja; }
+      else { segs.push({t:'L',l:lsLine(Q,i,jl),i0:i,i1:jl}); i=jl; }
+    }
+  }
+  if(!segs.length) return null;
+  if(closed && !corners.length && segs.length>2){
+    const f=segs[0], l=segs[segs.length-1];
+    if(f.t==='L' && l.t==='L' && Math.abs(f.l.dx*l.l.dy-f.l.dy*l.l.dx)<0.03){
+      segs.pop(); f.i0=l.i0-last;
+      f.l=lsLine(Q.slice(l.i0,last).concat(Q.slice(0,f.i1+1)),0,last-l.i0+f.i1);
+    }else if(f.t==='A' && l.t==='A' && Math.hypot(f.c.x-l.c.x,f.c.y-l.c.y)<3*tol && Math.abs(f.r-l.r)<2*tol){
+      segs.pop(); f.i0=l.i0-last;
+    }
+  }
+  const Qi=k=>Q[((k%last)+last)%last];
+  const segLen=s=>Math.hypot(Q[s.i1][0]-Qi(s.i0)[0],Q[s.i1][1]-Qi(s.i0)[1]);
+  for(let k=segs.length-1;k>=0 && segs.length>3;k--){
+    const s=segs[k], a=segs[(k-1+segs.length)%segs.length], b=segs[(k+1)%segs.length];
+    if(s.t==='L' && a.t==='L' && b.t==='L' && segLen(s)<Math.max(3*tol,0.5) && (closed || (k>0 && k<segs.length-1))) segs.splice(k,1);
+  }
+  const proj=(s,p)=> s.t==='L'
+    ? (()=>{ const t=(p[0]-s.l.x)*s.l.dx+(p[1]-s.l.y)*s.l.dy; return [s.l.x+t*s.l.dx,s.l.y+t*s.l.dy]; })()
+    : (()=>{ const a=Math.atan2(p[1]-s.c.y,p[0]-s.c.x); return [s.c.x+s.r*Math.cos(a),s.c.y+s.r*Math.sin(a)]; })();
+  const junction=(a,b,p)=>{
+    if(a.t==='L'&&b.t==='L'){
+      const den=a.l.dx*b.l.dy-a.l.dy*b.l.dx;
+      if(Math.abs(den)>0.09){
+        const t=((b.l.x-a.l.x)*b.l.dy-(b.l.y-a.l.y)*b.l.dx)/den;
+        const q=[a.l.x+t*a.l.dx,a.l.y+t*a.l.dy];
+        if(Math.hypot(q[0]-p[0],q[1]-p[1])<10*tol+2) return q;
+      }
+    }
+    const pa=proj(a,p), pb=proj(b,p);
+    return [(pa[0]+pb[0])/2,(pa[1]+pb[1])/2];
+  };
+  const n=segs.length, V=[];
+  for(let k=0;k<=n;k++){
+    if(k===0) V.push(closed&&n>1 ? junction(segs[n-1],segs[0],Qi(segs[0].i0)) : proj(segs[0],Qi(segs[0].i0)));
+    else if(k===n) V.push(closed ? V[0] : proj(segs[n-1],Q[segs[n-1].i1]));
+    else V.push(junction(segs[k-1],segs[k],Qi(segs[k].i0)));
+  }
+  const out=[];
+  segs.forEach((s,k)=>{
+    const p0=V[k], p1=V[k+1];
+    if(s.t==='L'){ out.push({t:'L',p0,p1}); return; }
+    const T=2*Math.PI, m=v=>((v%T)+T)%T;
+    const a0=Math.atan2(p0[1]-s.c.y,p0[0]-s.c.x), a1=Math.atan2(p1[1]-s.c.y,p1[0]-s.c.x);
+    const sw = s.dir>0 ? m(a1-a0) : m(a1-a0)-T;
+    const parts=Math.abs(sw)>0.95*Math.PI?(Math.abs(sw)>1.9*Math.PI?3:2):1;
+    for(let q=0;q<parts;q++){
+      const b0=a0+sw*q/parts, b1=a0+sw*(q+1)/parts;
+      out.push({
+        t:'A', c:{x:s.c.x,y:s.c.y}, r:s.r, a0:b0, s:sw/parts,
+        p0: q===0?p0:[s.c.x+s.r*Math.cos(b0),s.c.y+s.r*Math.sin(b0)],
+        p1: q===parts-1?p1:[s.c.x+s.r*Math.cos(b1),s.c.y+s.r*Math.sin(b1)]
+      });
+    }
+  });
+  return out;
+}
+
+/* ---------- Zhang-Suen Thinning for Open Pen Lines / Text ---------- */
+function skeletonLines(bin, W, H, ppm){
+  const img = new Uint8Array(W*H);
+  let list = [];
+  for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){
+    const i=y*W+x; if(bin[i]){ img[i]=1; list.push(i); }
+  }
+  const area = list.length; if(!area) return [];
+  const N = i=>[img[i-W],img[i-W+1],img[i+1],img[i+W+1],img[i+W],img[i+W-1],img[i-1],img[i-W-1]];
+  for(let changed=true, iter=0; changed && iter<40; iter++){
+    changed=false;
+    for(let pass=0;pass<2;pass++){
+      const del=[];
+      for(const i of list){
+        if(!img[i]) continue;
+        const p=N(i), B=p[0]+p[1]+p[2]+p[3]+p[4]+p[5]+p[6]+p[7];
+        if(B<2||B>6) continue;
+        let A=0; for(let k=0;k<8;k++) if(!p[k]&&p[(k+1)%8]) A++;
+        if(A!==1) continue;
+        const [p2,p3,p4,p5,p6,p7,p8]=p;
+        if(pass===0 ? (p2*p4*p6===0 && p4*p6*p8===0) : (p2*p4*p8===0 && p2*p6*p8===0)) del.push(i);
+      }
+      for(let j=0;j<del.length;j++) img[del[j]]=0;
+      if(del.length) changed=true;
+    }
+    list=list.filter(i=>img[i]);
+  }
+  const wPx=area/Math.max(1,list.length);
+  const ORD=[-W,1,W,-1,-W+1,W+1,W-1,-W-1];
+  const nbs=i=>ORD.map(o=>i+o).filter(j=>img[j]);
+  const cross=i=>{ const p=N(i); let c=0; for(let k=0;k<8;k++) if(!p[k]&&p[(k+1)%8]) c++; return c; };
+  const isNode=new Uint8Array(W*H), isEnd=new Uint8Array(W*H);
+  for(const i of list){
+    const n=nbs(i).length;
+    if(n===1){isNode[i]=1;isEnd[i]=1;}
+    else if(n>=3 && cross(i)>=3) isNode[i]=1;
+  }
+  const vis=new Uint8Array(W*H), paths=[], seenPair=new Set();
+  const walk=(start,first)=>{
+    const path=[start,first];
+    if(isNode[first]){
+      const key=Math.min(start,first)+'_'+Math.max(start,first);
+      if(seenPair.has(key)) return null; seenPair.add(key); return path;
+    }
+    vis[first]=1; let prev=start, cur=first;
+    for(;;){
+      let next=-1, node=-1;
+      for(const o of ORD){
+        const n=cur+o; if(!img[n]||n===prev) continue;
+        if(isNode[n] && (n!==start || path.length>3)){ node=n; break; }
+      }
+      if(node>=0){ path.push(node); return path; }
+      for(const o of ORD){
+        const n=cur+o; if(img[n] && n!==prev && !vis[n] && !isNode[n]){ next=n; break; }
+      }
+      if(next<0) return path;
+      vis[next]=1; path.push(next); prev=cur; cur=next;
+    }
+  };
+  for(const i of list) if(isNode[i]) for(const n of nbs(i)) if(!vis[n]){ const p=walk(i,n); if(p) paths.push(p); }
+  for(const i of list) if(!vis[i] && !isNode[i]){
+    vis[i]=1; const path=[i]; let prev=-1, cur=i;
+    for(;;){
+      let next=-1;
+      for(const o of ORD){ const n=cur+o; if(img[n]&&n!==prev&&!vis[n]){next=n;break;} }
+      if(next<0) break;
+      vis[next]=1; path.push(next); prev=cur; cur=next;
+    }
+    if(path.length>3 && ORD.some(o=>cur+o===i)) path.push(i);
+    paths.push(path);
+  }
+  const spur=Math.max(2*wPx,0.8*ppm);
+  let P=paths.filter(p=>!( (isEnd[p[0]]!==isEnd[p[p.length-1]]) && p.length<spur ));
+  for(let merged=true;merged;){
+    merged=false; const ends=new Map();
+    P.forEach((p,k)=>{
+      if(p[0]===p[p.length-1]) return;
+      [p[0],p[p.length-1]].forEach((e,side)=>{
+        if(isNode[e]&&!isEnd[e]){
+          if(!ends.has(e)) ends.set(e,[]);
+          ends.get(e).push([k,side]);
+        }
+      });
+    });
+    for(const [,l] of ends){
+      if(l.length!==2||l[0][0]===l[1][0]) continue;
+      let a=P[l[0][0]], b=P[l[1][0]];
+      if(l[0][1]===0) a=a.slice().reverse();
+      if(l[1][1]===1) b=b.slice().reverse();
+      const j=a.concat(b.slice(1));
+      P=P.filter((_,k)=>k!==l[0][0]&&k!==l[1][0]); P.push(j); merged=true; break;
+    }
+  }
+  const minLen=Math.max(1.0*ppm,3*wPx);
+  return P.filter(p=>p.length>=minLen).map(p=>{
+    const closed=p.length>3 && p[0]===p[p.length-1];
+    const pts=(closed?p.slice(0,-1):p).map(i=>[(i%W)/ppm,Math.floor(i/W)/ppm]);
+    return {pts, closed};
+  });
+}
+
+/* ---------- Frame Detection, Subpixel Snapping & 55-Mark Registration ---------- */
+function grayAt(x,y){
+  const W=S.wW,H=S.wH; if(x<0||y<0||x>=W-1||y>=H-1) return NaN;
+  const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,g=S.gray,i=y0*W+x0;
+  return (g[i]*(1-fx)+g[i+1]*fx)*(1-fy)+(g[i+W]*(1-fx)+g[i+W+1]*fx)*fy;
+}
+
+function snapEdges(q){
+  if(!S.gray) return q;
+  const lines=[];
+  for(let k=0;k<4;k++){
+    const a=q[k], b=q[(k+1)%4], L=dist(a,b), ux=(b.x-a.x)/L, uy=(b.y-a.y)/L, nx=-uy, ny=ux;
+    const R=Math.max(6,Math.round(L*0.008)), N=Math.min(300,Math.round(L/3)), pts=[];
+    for(let j=0;j<=N;j++){
+      const t=0.12+0.76*j/N, px=a.x+(b.x-a.x)*t, py=a.y+(b.y-a.y)*t;
+      const prof=[]; for(let s=-R;s<=R;s+=0.5) prof.push(grayAt(px+nx*s,py+ny*s));
+      if(prof.some(isNaN)) continue;
+      let bi=-1,bv=0;
+      for(let i=1;i<prof.length-1;i++){ const g=Math.abs(prof[i+1]-prof[i-1]); if(g>bv){bv=g;bi=i;} }
+      if(bi<2||bi>prof.length-3||bv<12) continue;
+      const gm=Math.abs(prof[bi]-prof[bi-2]), g0=bv, gp=Math.abs(prof[bi+2]-prof[bi]);
+      const den=gm-2*g0+gp, off=den!==0?0.5*(gm-gp)/den:0;
+      const sp=-R+(bi+Math.max(-1,Math.min(1,off)))*0.5;
+      pts.push({x:px+nx*sp,y:py+ny*sp});
+    }
+    if(pts.length<16) return q;
+    let l=fitLine(pts);
+    const p2=pts.filter(p=>lineDist(l,p)<1.8);
+    if(p2.length>=16) l=fitLine(p2);
+    lines.push(l);
+  }
+  const r=[];
+  for(let k=0;k<4;k++){
+    const c=intersect(lines[(k+3)%4],lines[k]);
+    if(!c||dist(c,q[k])>24) return q;
+    r.push(c);
+  }
+  return r;
+}
+
+/* Linea Passepartout 55-mark code track + inner wall-foot calibration */
+function frameMatchesLinea(){
+  const d=frameDims();
+  return d && Math.abs(d.w-LINEA_FRAME.w)<0.5 && Math.abs(d.h-LINEA_FRAME.h)<0.5;
+}
+function measureDot(px,py,rPx,searchPx){
+  const W=S.wW, Hh=S.wH, g=S.gray, half=Math.ceil(searchPx+rPx*1.8)+2;
+  const x0=Math.round(px)-half, y0=Math.round(py)-half, n=2*half+1;
+  if(x0<1||y0<1||x0+n>=W-1||y0+n>=Hh-1) return null;
+  const vals=new Float32Array(n*n);
+  let bv=-1,bi=-1;
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+    const v=g[(y0+j)*W+x0+i]; vals[j*n+i]=v;
+    const dx=x0+i-px, dy=y0+j-py;
+    if(dx*dx+dy*dy<=searchPx*searchPx && v>bv){bv=v;bi=j*n+i;}
+  }
+  if(bi<0) return null;
+  const srt=Float32Array.from(vals).sort(), lo=srt[Math.floor(srt.length*0.25)];
+  if(bv-lo<35) return null;
+  const t=lo+0.5*(bv-lo);
+  const seen=new Uint8Array(n*n), st=[bi]; seen[bi]=1;
+  let sw=0,sx=0,sy=0,area=0,edge=false;
+  while(st.length){
+    const k=st.pop(), i=k%n, j=(k/n)|0, w=vals[k]-t;
+    area++; sw+=w; sx+=w*i; sy+=w*j;
+    if(i===0||j===0||i===n-1||j===n-1) edge=true;
+    for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const ii=i+di, jj=j+dj; if(ii<0||jj<0||ii>=n||jj>=n) continue;
+      const kk=jj*n+ii; if(!seen[kk] && vals[kk]>t){seen[kk]=1; st.push(kk);}
+    }
+    if(area>n*n*0.6){edge=true;break;}
+  }
+  if(edge||sw<=0) return null;
+  return {x:x0+sx/sw, y:y0+sy/sw, ratio:area/(Math.PI*rPx*rPx)};
+}
+function matchDots(H,searchMm){
+  return LINEA_FRAME.dots.map(([x,y,dm])=>{
+    const p=projH(H,x,y), px=projH(H,x+1,y), py=projH(H,x,y+1);
+    const s=(Math.hypot(px.x-p.x,px.y-p.y)+Math.hypot(py.x-p.x,py.y-p.y))/2;
+    const m=measureDot(p.x,p.y,dm/2*s,searchMm*s);
+    const ok=!!m && m.ratio>0.38 && m.ratio<2.5;
+    return {mx:x,my:y,dm,pred:p,s,m,ok};
+  });
+}
+function fitFromMatches(ms){
+  const g=ms.filter(o=>o.ok); if(g.length<8) return null;
+  return homFit(g.map(o=>({x:o.mx,y:o.my})), g.map(o=>o.m));
+}
+function dotResiduals(H,ms){
+  const Hi=invH(H); if(!Hi) return;
+  ms.forEach(o=>{ if(!o.ok) return; const q=projH(Hi,o.m.x,o.m.y); o.res=Math.hypot(q.x-o.mx,q.y-o.my); });
+}
+function wallFit(H){
+  const W=LINEA_FRAME.w, Hh=LINEA_FRAME.h, rows=[];
+  const sides=[
+    {base:t=>({x:0,y:t*Hh}), dir:{x:1,y:0},  axis:'x', target:0},
+    {base:t=>({x:W,y:t*Hh}), dir:{x:-1,y:0}, axis:'x', target:W},
+    {base:t=>({x:t*W,y:0}),  dir:{x:0,y:1},  axis:'y', target:0},
+    {base:t=>({x:t*W,y:Hh}), dir:{x:0,y:-1}, axis:'y', target:Hh}
+  ];
+  const cnt=[0,0,0,0];
+  sides.forEach((sd,si)=>{
+    const L=sd.axis==='x'?Hh:W, N=Math.round(L*0.65);
+    for(let j=0;j<=N;j++){
+      const b=sd.base(0.12+0.76*j/N), prof=[];
+      for(let s=-3;s<=3.0001;s+=0.15){ const p=projH(H,b.x+sd.dir.x*s,b.y+sd.dir.y*s); prof.push(grayAt(p.x,p.y)); }
+      if(prof.some(isNaN)) continue;
+      let bi=-1,bv=0; for(let i=1;i<prof.length-1;i++){ const gr=prof[i+1]-prof[i-1]; if(gr>bv){bv=gr;bi=i;} }
+      if(bi<2||bi>prof.length-3||bv<12) continue;
+      const gm=prof[bi]-prof[bi-2], gp=prof[bi+2]-prof[bi], den=gm-2*bv+gp, off=den!==0?0.5*(gm-gp)/den:0;
+      const s=-3+(bi+Math.max(-1,Math.min(1,off)))*0.15;
+      const x4=b.x+sd.dir.x*s, y4=b.y+sd.dir.y*s;
+      rows.push({c:sd.axis==='x'?x4:y4, ax:sd.axis==='x'?1:0, ay:sd.axis==='y'?1:0, target:sd.target});
+      cnt[si]++;
+    }
+  });
+  if(cnt.some(c=>c<12)) return null;
+  let use=rows, sol=null;
+  for(let it=0;it<3;it++){
+    const M=[[0,0,0],[0,0,0],[0,0,0]], v=[0,0,0];
+    use.forEach(r=>{
+      const row=[r.c,r.ax,r.ay];
+      for(let i=0;i<3;i++){ v[i]+=row[i]*r.target; for(let k=0;k<3;k++) M[i][k]+=row[i]*row[k]; }
+    });
+    sol=solveN(M,v); if(!sol) return null;
+    const res=rows.map(r=>Math.abs(sol[0]*r.c+sol[1]*r.ax+sol[2]*r.ay-r.target));
+    const sorted=res.slice().sort((a,b)=>a-b), mad=sorted[Math.floor(sorted.length/2)];
+    const lim=Math.max(0.15,4*1.4826*mad);
+    use=rows.filter((_,i)=>res[i]<lim);
+    if(use.length<35) return null;
+  }
+  const rr=use.map(r=>(sol[0]*r.c+sol[1]*r.ax+sol[2]*r.ay-r.target)**2);
+  return {a:sol[0],bx:sol[1],by:sol[2],rms:Math.sqrt(rr.reduce((s,x)=>s+x,0)/rr.length),n:use.length};
+}
+function registerFrame(seed, model){
+  if(!S.gray||!seed||!frameMatchesLinea()) return null;
+  model = model || WIN_MODEL;
+  let best=null, q=seed;
+  for(let r=0;r<4;r++){
+    const H0=homFit(model,q);
+    if(H0){
+      const ms=matchDots(H0,3.2), sc=ms.filter(o=>o.ok).length;
+      if(!best||sc>best.sc) best={sc,ms};
+    }
+    q=rotQuad(q);
+  }
+  if(!best||best.sc<10) return null;
+  let H=fitFromMatches(best.ms), ms=best.ms; if(!H) return null;
+  for(let it=0;it<3;it++){
+    ms=matchDots(H, it===0?1.6:1.0);
+    let Hn=fitFromMatches(ms); if(!Hn) return null;
+    dotResiduals(Hn,ms);
+    const rs=ms.filter(o=>o.ok).map(o=>o.res).sort((a,b)=>a-b), med=rs[Math.floor(rs.length/2)];
+    ms.forEach(o=>{ if(o.ok && o.res>Math.max(0.28,4*med)) o.ok=false; });
+    Hn=fitFromMatches(ms); if(!Hn) return null; H=Hn;
+  }
+  dotResiduals(H,ms);
+  const ok=ms.filter(o=>o.ok); if(ok.length<10) return null;
+  const rms=Math.sqrt(ok.reduce((s,o)=>s+o.res*o.res,0)/ok.length);
+  const reg={H,ms,nOk:ok.length,nTot:LINEA_FRAME.dots.length,rms};
+  const wf=wallFit(H);
+  if(!wf || wf.a<0.996 || wf.a>1.09){ reg.wall=null; return reg; }
+  reg.wall=wf;
+  reg.h = wf.a>1.0005 ? LINEA_FRAME.t*wf.a/(wf.a-1) : null;
+  reg.N = wf.a>1.0005 ? {x:wf.bx/(1-wf.a), y:wf.by/(1-wf.a)} : null;
+  reg.corners = WIN_MODEL.map(c=>projH(H,(c.x-wf.bx)/wf.a,(c.y-wf.by)/wf.a));
+  return reg;
+}
+function applyRegistration(seed, cands){
+  S.reg=null;
+  if(!$('usePts').checked || !seed || !frameMatchesLinea()) return false;
+  let reg=registerFrame(seed, WIN_MODEL);
+  if(cands && (!reg || reg.nOk<30 || !reg.corners)){
+    for(const c of cands){
+      for(const model of [WIN_MODEL, OUTER_MODEL]){
+        const r=registerFrame(fitOrientation(c), model);
+        if(r && r.corners && (!reg || !reg.corners || r.nOk>reg.nOk)) reg=r;
+      }
+    }
+  }
+  if(!reg) return false;
+  S.reg=reg;
+  if(reg.corners){ setCorners(reg.corners); return true; }
+  return false;
+}
+function correctHeight(paths){
+  const t = parseFloat($('partH').value) || 0;
+  if(!(t > 0) || !S.dims) return paths;
+  const r = S.reg;
+  // Use auto-calibrated camera height/nadir from 55-dot frame if available; otherwise use manual camH & frame center
+  const camH = (r && r.h && r.N) ? r.h : Math.max(80, parseFloat($('camH').value) || 380);
+  const N = (r && r.h && r.N) ? r.N : { x: S.dims.w / 2, y: S.dims.h / 2 };
+  const k = Math.min(0.45, t / camH);
+  const one = (P, isHole) => {
+    const n = P.length; let A = 0;
+    for(let i=0;i<n;i++){ const a=P[i], b=P[(i+1)%n]; A += a[0]*b[1] - b[0]*a[1]; }
+    const sgn = (A > 0 ? 1 : -1) * (isHole ? -1 : 1);
+    return P.map((q, i) => {
+      const a = P[(i-1+n)%n], b = P[(i+1)%n];
+      let nx = (b[1]-a[1])*sgn, ny = -(b[0]-a[0])*sgn;
+      const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      const vx = q[0] - N.x, vy = q[1] - N.y;
+      return (nx*vx + ny*vy > 0) ? [q[0] - vx*k, q[1] - vy*k] : q;
+    });
+  };
+  return paths.map(p => {
+    if(p.line) return p;
+    return { ...p, pts:one(p.pts, p.hole), raw:p.raw ? one(p.raw, p.hole) : null };
+  });
+}
+
+function getPartScale(){
+  const v = parseFloat($('partScale').value);
+  return (v >= 50 && v <= 150) ? v : 100;
+}
+
+function applyPartScale(paths){
+  const pct = getPartScale();
+  if(Math.abs(pct - 100) < 1e-4 || !paths.length) return paths;
+  const f = pct / 100;
+  // Scale around combined part bounding-box center so part stays centered in window
+  let minX=1e9, minY=1e9, maxX=-1e9, maxY=-1e9;
+  paths.forEach(p => p.pts.forEach(q => {
+    if(q[0]<minX) minX=q[0]; if(q[0]>maxX) maxX=q[0];
+    if(q[1]<minY) minY=q[1]; if(q[1]>maxY) maxY=q[1];
+  }));
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const sc = arr => arr.map(q => [cx + (q[0] - cx) * f, cy + (q[1] - cy) * f]);
+  return paths.map(p => ({
+    ...p,
+    area: p.area * f * f,
+    pts: sc(p.pts),
+    raw: p.raw ? sc(p.raw) : null
+  }));
+}
+
+/* ---------- Automatic Frame Quad Detection (Pure JS) ---------- */
+function autoDetect(){
+  if(!S.gray) return;
+  // Downscale to <= 480px for instant quad detection
+  const scale = Math.min(1, 480 / Math.max(S.wW, S.wH));
+  const dw = Math.max(40, Math.round(S.wW * scale));
+  const dh = Math.max(40, Math.round(S.wH * scale));
+  const ds = new Float32Array(dw * dh);
+  for(let y=0;y<dh;y++){
+    const sy = Math.min(S.wH-1, Math.round(y / scale));
+    for(let x=0;x<dw;x++){
+      const sx = Math.min(S.wW-1, Math.round(x / scale));
+      ds[y*dw + x] = S.gray[sy*S.wW + sx];
+    }
+  }
+  const bl = blurGray(ds, dw, dh, 1);
+  const imgA = dw * dh;
+  // Source 1: Adaptive mean threshold (both polarities)
+  const blk = Math.max(15, (Math.round(Math.min(dw, dh)/12)) | 1);
+  const thDark = adaptiveMeanThresh(bl, dw, dh, blk, 6, false);
+  const thLight = adaptiveMeanThresh(bl, dw, dh, blk, 6, true);
+  // Source 2: Sobel edges
+  const edges = new Uint8Array(dw * dh);
+  for(let y=1;y<dh-1;y++){
+    for(let x=1;x<dw-1;x++){
+      const i = y*dw+x;
+      const gx = -bl[i-dw-1]+bl[i-dw+1]-2*bl[i-1]+2*bl[i+1]-bl[i+dw-1]+bl[i+dw+1];
+      const gy = -bl[i-dw-1]-2*bl[i-dw]-bl[i-dw+1]+bl[i+dw-1]+2*bl[i+dw]+bl[i+dw+1];
+      if(gx*gx + gy*gy > 3200) edges[i] = 1;
+    }
+  }
+  const edgesDil = morphDilate(edges, dw, dh, 1.2);
+
+  const quads = [];
+  for(const mask of [thDark, thLight, edgesDil]){
+    const loops = extractLoops(mask, dw, dh);
+    for(const lp of loops){
+      const a = Math.abs(lp.signedArea);
+      if(a < imgA*0.035 || a > imgA*0.97) continue;
+      const per = polyPerimeter(lp.pts);
+      const simp = rdpClosed(lp.pts, 0.025 * per);
+      if(simp.length === 4){
+        const pts = orderQuad(simp.map(p=>({x:p[0], y:p[1]})));
+        if(!isConvexQuad(pts)) continue;
+        let minSide = 1e9;
+        for(let k=0;k<4;k++) minSide = Math.min(minSide, dist(pts[k], pts[(k+1)%4]));
+        if(minSide < Math.min(dw, dh)*0.08) continue;
+        const rawPts = lp.pts.map(p=>({x:p[0], y:p[1]}));
+        const ref = refineQuad(pts, rawPts);
+        quads.push(ref.map(p=>({x:p.x/scale, y:p.y/scale})));
+      }
+    }
+  }
+
+  // Deduplicate & rank by aspect ratio match
+  const uniq = [];
+  const tolPx = Math.max(S.wW, S.wH) * 0.018;
+  for(const q of quads){
+    if(!uniq.some(u=>u.every((p,i)=>dist(p,q[i])<tolPx))) uniq.push(q);
+  }
+  const d = frameDims();
+  const errOf = q => {
+    const a = Math.log(quadAspect(q));
+    if(!d) return 0;
+    const t = Math.log(d.w / d.h);
+    return Math.min(Math.abs(a - t), Math.abs(a + t));
+  };
+  uniq.forEach(q=>{ q.err = errOf(q); q.area = quadArea(q); });
+  const good = uniq.filter(q=>q.err < 0.12).sort((a,b)=>b.area - a.area);
+  const rest = uniq.filter(q=>q.err >= 0.12).sort((a,b)=>a.err - b.err);
+  let ordered = good;
+  if(good.length && PRESETS[S.preset]?.hasDots){
+    // For Passepartout, prefer inner window over outer frame if both detected
+    const maxA = good[0].area;
+    const inner = good.filter(q=>q.area >= 0.42*maxA).sort((a,b)=>a.area - b.area);
+    ordered = inner.concat(good.filter(q=>!inner.includes(q)));
+  }
+  S.cands = ordered.concat(rest);
+  S.candIdx = 0;
+
+  if(S.cands.length){
+    setCorners(snapEdges(fitOrientation(S.cands[0])));
+    applyRegistration(S.corners, S.cands);
+    updateRegMsg(S.cands.length > 1);
+  }else{
+    S.reg = null;
+    resetCorners();
+    setStatus('No se detectó el marco automáticamente. Arrastra las 4 esquinas manualmente.', 'warn');
+  }
+}
+
+function updateRegMsg(hasMore, prefix=''){
+  const r = S.reg;
+  if(r && r.corners){
+    $('refStatus').textContent = `${r.nOk}/${r.nTot} marcas`;
+    setStatus(`${prefix}Marco calibrado: ${r.nOk}/${r.nTot} marcas + arista interior (error ${Math.max(r.rms, r.wall.rms).toFixed(2)} mm).`, 'ok');
+    return;
+  }
+  if(r && !r.corners){
+    $('refStatus').textContent = `${r.nOk} marcas`;
+    setStatus(`${prefix}Marcas encontradas (${r.nOk}/${r.nTot}), pero arista interior poco nítida. Ajustado por bordes.`, 'warn');
+    return;
+  }
+  $('refStatus').textContent = '4 esquinas';
+  setStatus(`${prefix}Marco ajustado por bordes.${hasMore ? ' ¿Arista incorrecta? Pulsa "Otra arista".' : ' Puedes afinar las esquinas.'}`, 'ok');
+}
+
+function resetCorners(){
+  S.reg = null;
+  const m = Math.min(S.wW, S.wH) * 0.12;
+  setCorners([{x:m,y:m},{x:S.wW-m,y:m},{x:S.wW-m,y:S.wH-m},{x:m,y:S.wH-m}]);
+}
+function setCorners(q){
+  S.corners = q.map(p=>({x:p.x, y:p.y}));
+  S.rectKey = '';
+  drawPhoto();
+  schedule(30);
+}
+
+/* ---------- Perspective Rectification (Pure JS Bilinear Warp) ---------- */
+function rectify(){
+  const d = frameDims();
+  if(!d || !S.corners || !S.workRGBA) return false;
+  const key = JSON.stringify([S.corners, d]);
+  if(key === S.rectKey && S.warpedGray) return true;
+
+  const ppm = Math.min(9, MAX_RECT / Math.max(d.w, d.h));
+  const Wp = Math.max(20, Math.round(d.w * ppm));
+  const Hp = Math.max(20, Math.round(d.h * ppm));
+  const dstQuad = [{x:0,y:0},{x:Wp,y:0},{x:Wp,y:Hp},{x:0,y:Hp}];
+  const Hinv = homFit(dstQuad, S.corners);
+  if(!Hinv) return false;
+
+  const rgba = new Uint8ClampedArray(Wp * Hp * 4);
+  const gray = new Float32Array(Wp * Hp);
+  const src = S.workRGBA, sw = S.wW, sh = S.wH;
+  const [h0,h1,h2,h3,h4,h5,h6,h7,h8] = Hinv;
+
+  for(let y=0;y<Hp;y++){
+    const wy = h7*y + h8, xy = h1*y + h2, yy = h4*y + h5;
+    const rowOff = y * Wp;
+    for(let x=0;x<Wp;x++){
+      const w = h6*x + wy;
+      const sx = (h0*x + xy) / w;
+      const sy = (h3*x + yy) / w;
+      const ix = Math.max(0, Math.min(sw-2, sx|0));
+      const iy = Math.max(0, Math.min(sh-2, sy|0));
+      const fx = Math.max(0, Math.min(1, sx - ix));
+      const fy = Math.max(0, Math.min(1, sy - iy));
+      const i00 = (iy*sw + ix)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4;
+      const w00 = (1-fx)*(1-fy), w10 = fx*(1-fy), w01 = (1-fx)*fy, w11 = fx*fy;
+      const r = src[i00]*w00 + src[i10]*w10 + src[i01]*w01 + src[i11]*w11;
+      const g = src[i00+1]*w00 + src[i10+1]*w10 + src[i01+1]*w01 + src[i11+1]*w11;
+      const b = src[i00+2]*w00 + src[i10+2]*w10 + src[i01+2]*w01 + src[i11+2]*w11;
+      const pIdx = (rowOff + x)*4;
+      rgba[pIdx] = r; rgba[pIdx+1] = g; rgba[pIdx+2] = b; rgba[pIdx+3] = 255;
+      gray[rowOff + x] = 0.299*r + 0.587*g + 0.114*b;
+    }
+  }
+  const wc = document.createElement('canvas');
+  wc.width = Wp; wc.height = Hp;
+  wc.getContext('2d').putImageData(new ImageData(rgba, Wp, Hp), 0, 0);
+  S.warpedCanvas = wc;
+  S.warpedGray = gray;
+  S.warpW = Wp; S.warpH = Hp; S.ppm = ppm; S.dims = d; S.rectKey = key;
+  return true;
+}
+
+/* ---------- Main Vectorization Pipeline ---------- */
+let procTimer = null;
+function schedule(ms=120){ clearTimeout(procTimer); procTimer = setTimeout(process, ms); }
+
+function process(){
+  updateLabels();
+  if(!S.workRGBA || !S.corners){ drawResult(); updateButtons(); return; }
+  if(!rectify()){ drawResult(); updateButtons(); return; }
+  $('emptyResult').style.display = 'none';
+
+  const W = S.warpW, H = S.warpH, ppm = S.ppm;
+  let gray = new Float32Array(S.warpedGray);
+
+  // Illumination flattening (uneven light)
+  if($('flat').checked){
+    const bg = blurGray(gray, W, H, Math.max(8, Math.round(Math.min(W,H)/18)));
+    const scale = S.pol !== 'light' ? 200 : 60;
+    for(let i=0;i<W*H;i++){
+      gray[i] = Math.min(255, (gray[i] * scale) / Math.max(10, bg[i]));
+    }
+  }
+
+  const lineMode = S.pol === 'line';
+  const bmm = lineMode ? Math.min(parseFloat($('blur').value), 0.2) : parseFloat($('blur').value);
+  if(bmm > 0.05) gray = blurGray(gray, W, H, bmm * ppm);
+
+  const mg = Math.round(parseFloat($('margin').value) * ppm);
+  const rx = Math.min(mg, (W>>1)-2), ry = Math.min(mg, (H>>1)-2);
+  const rw = Math.max(4, W - 2*rx), rh = Math.max(4, H - 2*ry);
+
+  let bin = new Uint8Array(W*H);
+  if(lineMode){
+    const blk = Math.max(9, Math.round(3.2 * ppm) | 1);
+    const C = 26 - parseFloat($('sens').value);
+    const ad = adaptiveMeanThresh(gray, W, H, blk, C, true);
+    for(let y=ry;y<ry+rh;y++) for(let x=rx;x<rx+rw;x++) bin[y*W+x] = ad[y*W+x];
+  }else{
+    let t = parseFloat($('thr').value);
+    if(S.thrMode === 'auto'){
+      S.otsu = otsuThreshold(gray, W, H, rx, ry, rw, rh);
+      t = S.otsu;
+      $('thr').value = Math.round(t);
+      $('vThr').textContent = Math.round(t);
+    }
+    const dark = S.pol === 'dark';
+    for(let y=ry;y<ry+rh;y++){
+      const off = y*W;
+      for(let x=rx;x<rx+rw;x++){
+        bin[off+x] = dark ? (gray[off+x] < t ? 1 : 0) : (gray[off+x] > t ? 1 : 0);
+      }
+    }
+  }
+
+  const mm = parseFloat($('morph').value);
+  if(mm > 0.05){
+    const rPx = Math.max(0.8, mm * ppm * 0.5);
+    bin = morphClose(bin, W, H, rPx);
+    if(!lineMode) bin = morphOpen(bin, W, H, rPx);
+  }
+
+  const edgeTol = Math.max(2, Math.round(0.35 * ppm));
+  const crumbPx = (lineMode ? 1.0 : 0.6) * ppm * ppm;
+  cleanBlobs(bin, W, H, rx, ry, rw, rh, edgeTol, crumbPx, $('edgeIgn').checked);
+
+  // Build preview mask canvas
+  const mc = document.createElement('canvas'); mc.width = W; mc.height = H;
+  const mImg = new ImageData(W, H);
+  for(let i=0;i<W*H;i++){
+    const v = bin[i] ? 30 : 255;
+    mImg.data[i*4]=v; mImg.data[i*4+1]=v; mImg.data[i*4+2]=v; mImg.data[i*4+3]=255;
+  }
+  mc.getContext('2d').putImageData(mImg, 0, 0);
+  S.maskCanvas = mc;
+
+  const minMm2 = parseFloat($('minA').value);
+  const tolMm = parseFloat($('tol').value);
+  const offMm = parseFloat($('offsetMm').value) || 0;
+  let paths = [];
+
+  if(lineMode){
+    // Closed pen loops appear as negative-area holes inside stroke loops
+    const loops = extractLoops(bin, W, H);
+    const holes = loops.filter(l=>l.signedArea < 0 && Math.abs(l.signedArea)/(ppm*ppm) >= minMm2);
+    const outers = loops.filter(l=>l.signedArea > 0);
+    // Estimate average stroke half-width to expand inner boundary to centerline
+    let strokeArea = 0, strokePer = 0;
+    outers.forEach(o=>{ strokeArea += o.signedArea; strokePer += polyPerimeter(o.pts); });
+    holes.forEach(h=>{ strokeArea += h.signedArea; strokePer += polyPerimeter(h.pts); });
+    const halfStrokeMm = Math.max(0.15, Math.min(2.5, (strokeArea > 0 && strokePer > 0) ? (strokeArea / strokePer) / ppm : 0.35));
+
+    const closedPaths = holes.map(h=>{
+      // Reverse CCW hole to CW outer boundary in mm, then offset outward by halfStrokeMm
+      const cwMm = h.pts.slice().reverse().map(p=>[p[0]/ppm, p[1]/ppm]);
+      const centered = offsetPolygon(smoothPts(cwMm, true, 2), halfStrokeMm);
+      return { hole:false, open:false, line:false, area:Math.abs(h.signedArea)/(ppm*ppm), raw:centered, pts:rdpClosed(centered, tolMm) };
+    }).sort((a,b)=>b.area - a.area);
+
+    // Nesting parity
+    closedPaths.forEach((p,i)=>{
+      let lv = 0;
+      for(let j=0;j<i;j++) if(closedPaths[j].area > p.area && pointInPoly(p.pts[0], closedPaths[j].pts)) lv++;
+      p.hole = (lv % 2 === 1);
+      p.level = lv;
+      if(p.hole){ p.raw = p.raw.slice().reverse(); p.pts = p.pts.slice().reverse(); }
+    });
+    let res = closedPaths;
+    if($('largest').checked && res.length){
+      const top = res.find(p=>p.level===0);
+      if(top) res = res.filter(p=>p===top || (p.hole && p.level===1 && pointInPoly(p.pts[0], top.pts)));
+    }
+    if(!$('holes').checked) res = res.filter(p=>!p.hole);
+
+    // Open lines / text via skeletonization (if not largest-only)
+    if($('openLines').checked && !$('largest').checked){
+      // Mask out pixels near closed loops so only open strokes remain
+      const openBin = new Uint8Array(bin);
+      if(closedPaths.length){
+        const exC = document.createElement('canvas'); exC.width=W; exC.height=H;
+        const exCtx = exC.getContext('2d');
+        exCtx.strokeStyle='#fff'; exCtx.lineWidth = Math.max(6, Math.round(halfStrokeMm*ppm*3.6));
+        closedPaths.forEach(p=>{
+          exCtx.beginPath();
+          p.pts.forEach((q,i)=> i ? exCtx.lineTo(q[0]*ppm, q[1]*ppm) : exCtx.moveTo(q[0]*ppm, q[1]*ppm));
+          exCtx.closePath(); exCtx.stroke();
+        });
+        const exD = exCtx.getImageData(0,0,W,H).data;
+        for(let i=0;i<W*H;i++) if(exD[i*4] > 128) openBin[i] = 0;
+      }
+      const skel = skeletonLines(openBin, W, H, ppm);
+      skel.forEach(l=>{
+        const raw = smoothPts(l.pts, l.closed, 2);
+        res.push({ open:!l.closed, line:true, hole:false, area:0, raw, pts:l.closed ? rdpClosed(raw, tolMm) : rdp(raw, tolMm) });
+      });
+    }
+    paths = res;
+  }else{
+    const loops = extractLoops(bin, W, H);
+    const outers = [], holes = [];
+    for(const l of loops){
+      const areaMm2 = Math.abs(l.signedArea) / (ppm*ppm);
+      if(areaMm2 < minMm2) continue;
+      const mmPts = l.pts.map(p=>[p[0]/ppm, p[1]/ppm]);
+      const raw = smoothPts(mmPts, true, 2);
+      const pts = rdpClosed(raw, tolMm);
+      if(pts.length < 3) continue;
+      const item = { hole:l.signedArea < 0, open:false, line:false, area:areaMm2, raw, pts };
+      if(item.hole) holes.push(item); else outers.push(item);
+    }
+    outers.sort((a,b)=>b.area - a.area);
+    let keepOuters = $('largest').checked && outers.length ? [outers[0]] : outers;
+    let keepHoles = [];
+    if($('holes').checked){
+      keepHoles = holes.filter(h => keepOuters.some(o => o.area > h.area && pointInPoly(h.pts[0], o.pts)));
+    }
+    paths = keepOuters.concat(keepHoles);
+  }
+
+  // Height parallax correction + direct known-dimension scale calibration
+  paths = applyPartScale(correctHeight(paths));
+
+  // Kerf / Clearance Offset
+  if(Math.abs(offMm) >= 0.01){
+    paths = paths.map(p=>{
+      if(p.line || p.open) return p;
+      const rawOff = offsetPolygon(p.raw, offMm);
+      return { ...p, raw:rawOff, pts:rdpClosed(rawOff, tolMm) };
+    });
+  }
+
+  // Lines & Circular Arcs Fitting
+  const tolFit = Math.max(tolMm, 1.5 / ppm);
+  paths.forEach(p=>{
+    p.segs = ($('fit').checked && p.raw) ? fitSegments(p.raw, !p.open, tolFit) : null;
+  });
+
+  S.paths = paths;
+  updateStats();
+  drawResult();
+  updateButtons();
+  saveSettings();
+}
+
+/* ---------- Stats & Labels ---------- */
+const fmt1 = v => (Math.round(v*10)/10).toFixed(1);
+const fmt3 = v => (Math.round(v*1000)/1000).toString();
+
+function updateStats(){
+  const outs = S.paths.filter(p=>!p.hole && !p.line);
+  const nH = S.paths.filter(p=>p.hole).length;
+  const nL = S.paths.filter(p=>p.line).length;
+  const partsTxt = [outs.length ? `${outs.length}` : '', nH ? `${nH} ag.` : '', nL ? `${nL} lín.` : ''].filter(Boolean).join(' + ') || '0';
+  $('sParts').textContent = partsTxt;
+  const dot = $('navCount');
+  const totalMain = outs.length + nL;
+  dot.textContent = totalMain;
+  dot.classList.toggle('show', totalMain > 0);
+
+  if(outs.length){
+    const big = outs.slice().sort((a,b)=>b.area - a.area)[0];
+    const xs = big.pts.map(p=>p[0]), ys = big.pts.map(p=>p[1]);
+    $('sBbox').textContent = `${fmt1(Math.max(...xs)-Math.min(...xs))} × ${fmt1(Math.max(...ys)-Math.min(...ys))} mm`;
+  }else{
+    $('sBbox').textContent = '–';
+  }
+  const r = S.reg;
+  $('sErr').textContent = (r && r.corners) ? `${r.rms.toFixed(2)} mm (${r.nOk})` : (S.corners ? 'Bordes' : '–');
+  $('sRes').textContent = S.ppm ? `${(1/S.ppm).toFixed(2)} mm/px` : '–';
+  const tH = parseFloat($('partH').value) || 0;
+  $('sCam').textContent = (r && r.h) ? `≈ ${Math.round(r.h/10)*10} mm` : (tH > 0 ? `${Math.round(parseFloat($('camH').value)||380)} mm*` : '–');
+  const pSc = getPartScale();
+  const off = parseFloat($('offsetMm').value) || 0;
+  if(Math.abs(pSc - 100) >= 0.05){
+    $('sOffLbl').textContent = 'Escala pieza';
+    $('sOff').textContent = `${pSc.toFixed(2)}%`;
+  }else{
+    $('sOffLbl').textContent = 'Holgura';
+    $('sOff').textContent = `${off>0?'+':''}${off.toFixed(2)} mm`;
+  }
+}
+
+function updateLabels(){
+  $('vSens').textContent = $('sens').value;
+  $('vThr').textContent = $('thr').value;
+  $('thr').disabled = (S.thrMode === 'auto');
+  const off = parseFloat($('offsetMm').value)||0;
+  $('vOffset').textContent = `${off>0?'+':''}${off.toFixed(2)} mm`;
+  $('vTol').textContent = `${parseFloat($('tol').value).toFixed(2)} mm`;
+  $('vMin').textContent = `${$('minA').value} mm²`;
+  $('vMargin').textContent = `${parseFloat($('margin').value).toFixed(1)} mm`;
+  $('vBlur').textContent = `${parseFloat($('blur').value).toFixed(1)} mm`;
+  $('vMorph').textContent = `${parseFloat($('morph').value).toFixed(1)} mm`;
+  const d = frameDims();
+  $('presetPill').textContent = d ? `${fmt1(d.w)}×${fmt1(d.h)} mm` : 'Sin tamaño';
+}
+
+function updateButtons(){
+  const hasImg = !!S.workRGBA;
+  ['bAuto','bNext','bManual','bSnapEdges','bRotQuad'].forEach(id=>$(id).disabled = !hasImg);
+  const ok = S.paths.length > 0 && !!S.dims;
+  ['bPdf','bPdf2','bSvg','bDxf','bSvg2','bDxf2','bShare','bSaveHist','bPngBlueprint','bCloudUpload','bCloudSend'].forEach(id=>$(id).disabled = !ok);
+}
+
+function setStatus(txt, cls=''){
+  $('statusMsg').textContent = txt;
+  $('statusBar').className = 'status-bar ' + cls;
+}
+
+/* ---------- Photo Canvas & Touch Corner Drag + Smart Offset Loupe ---------- */
+const pc = $('photoCanvas');
+function fitCanvas(c){
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if(c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+  return d;
+}
+function photoTf(){
+  const d = fitCanvas(pc);
+  const pad = 28 * d;
+  const k = Math.min((pc.width - 2*pad)/S.wW, (pc.height - 2*pad)/S.wH);
+  return { k, ox:(pc.width - S.wW*k)/2, oy:(pc.height - S.wH*k)/2, d };
+}
+function haloText(ctx, txt, x, y, ang, size, color, d){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+  ctx.font = `700 ${size*d}px ui-monospace, Menlo, monospace`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4*d; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineJoin = 'round';
+  ctx.strokeText(txt, 0, 0);
+  ctx.fillStyle = color; ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+function drawPhoto(){
+  const ctx = pc.getContext('2d');
+  const d = fitCanvas(pc);
+  ctx.clearRect(0, 0, pc.width, pc.height);
+  if(!S.workCanvas) return;
+  const t = photoTf();
+  ctx.drawImage(S.workCanvas, t.ox, t.oy, S.wW*t.k, S.wH*t.k);
+  if(!S.corners) return;
+
+  const P = S.corners.map(p=>({x:t.ox+p.x*t.k, y:t.oy+p.y*t.k}));
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,22,26,.45)';
+  ctx.beginPath();
+  ctx.rect(t.ox, t.oy, S.wW*t.k, S.wH*t.k);
+  ctx.moveTo(P[0].x, P[0].y);
+  for(let i=3;i>=0;i--) ctx.lineTo(P[i].x, P[i].y);
+  ctx.closePath(); ctx.fill('evenodd');
+  ctx.restore();
+
+  const poly = ()=>{
+    ctx.beginPath(); ctx.moveTo(P[0].x, P[0].y);
+    for(let i=1;i<4;i++) ctx.lineTo(P[i].x, P[i].y);
+    ctx.closePath();
+  };
+  ctx.lineJoin = 'round';
+  poly(); ctx.lineWidth = 4.5*d; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.stroke();
+  poly(); ctx.lineWidth = 2*d; ctx.strokeStyle = '#2563EB'; ctx.stroke();
+
+  const fd = frameDims(), cx = P.reduce((a,p)=>a+p.x,0)/4, cy = P.reduce((a,p)=>a+p.y,0)/4;
+  if(fd){
+    [[0,1,fd.w],[1,2,fd.h]].forEach(([i,j,v])=>{
+      const a=P[i], b=P[j], mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+      let ang = Math.atan2(b.y-a.y, b.x-a.x);
+      if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;
+      let nx = -(b.y-a.y), ny = b.x-a.x; const L = Math.hypot(nx,ny)||1; nx/=L; ny/=L;
+      if((mx-cx)*nx + (my-cy)*ny < 0){ nx=-nx; ny=-ny; }
+      haloText(ctx, fmt1(v)+' mm', mx-nx*16*d, my-ny*16*d, ang, 13, '#2563EB', d);
+    });
+  }
+
+  // Corner handles
+  P.forEach((p,i)=>{
+    const act = (i===S.drag || i===S.hover), r = (act?15:11)*d, a = (act?24:18)*d;
+    const mark = ()=>{
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2);
+      ctx.moveTo(p.x-a, p.y); ctx.lineTo(p.x+a, p.y);
+      ctx.moveTo(p.x, p.y-a); ctx.lineTo(p.x, p.y+a);
+    };
+    mark(); ctx.lineWidth = 4.5*d; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+    mark(); ctx.lineWidth = 2*d; ctx.strokeStyle = act ? '#D63B22' : '#2563EB'; ctx.stroke();
+  });
+
+  // Registered fiducial dots
+  if(S.reg && S.drag < 0){
+    S.reg.ms.forEach(o=>{
+      const r = Math.max(3*d, o.dm/2 * o.s * t.k + 2*d);
+      if(o.ok){
+        const x = t.ox + o.m.x*t.k, y = t.oy + o.m.y*t.k;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+        ctx.lineWidth = 1.6*d; ctx.strokeStyle = '#2563EB'; ctx.stroke();
+      }else{
+        const x = t.ox + o.pred.x*t.k, y = t.oy + o.pred.y*t.k, a = r*0.75;
+        ctx.beginPath(); ctx.moveTo(x-a,y-a); ctx.lineTo(x+a,y+a); ctx.moveTo(x+a,y-a); ctx.lineTo(x-a,y+a);
+        ctx.lineWidth = 1.6*d; ctx.strokeStyle = '#D63B22'; ctx.stroke();
+      }
+    });
+  }
+
+  // 4x Magnifier Loupe in opposite corner when dragging
+  if(S.drag >= 0){
+    const p = S.corners[S.drag], sp = P[S.drag];
+    const R = 74*d, z = 4;
+    const sx = sp.x < pc.width/2 ? pc.width - R - 18*d : R + 18*d;
+    const sy = sp.y < pc.height/2 ? pc.height - R - 18*d : R + 60*d;
+    const srcR = R / (t.k * z);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI*2); ctx.clip();
+    ctx.fillStyle = '#fff'; ctx.fillRect(sx-R, sy-R, 2*R, 2*R);
+    ctx.drawImage(S.workCanvas, p.x-srcR, p.y-srcR, 2*srcR, 2*srcR, sx-R, sy-R, 2*R, 2*R);
+    ctx.strokeStyle = '#D63B22'; ctx.lineWidth = 1.5*d;
+    ctx.beginPath(); ctx.moveTo(sx-R,sy); ctx.lineTo(sx+R,sy); ctx.moveTo(sx,sy-R); ctx.lineTo(sx,sy+R); ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI*2);
+    ctx.lineWidth = 5*d; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.lineWidth = 1.5*d; ctx.strokeStyle = '#222428'; ctx.stroke();
+  }
+}
+
+function hitCorner(e){
+  if(!S.corners) return -1;
+  const t = photoTf(), r = pc.getBoundingClientRect();
+  const x = (e.clientX - r.left)*t.d, y = (e.clientY - r.top)*t.d;
+  let bi=-1, bd=(e.pointerType==='touch' ? 46 : 26)*t.d;
+  S.corners.forEach((p,i)=>{
+    const dd = Math.hypot(t.ox+p.x*t.k - x, t.oy+p.y*t.k - y);
+    if(dd < bd){ bd = dd; bi = i; }
+  });
+  return bi;
+}
+pc.addEventListener('pointerdown', e=>{
+  const i = hitCorner(e); if(i < 0) return;
+  S.drag = i; pc.setPointerCapture(e.pointerId);
+  const t = photoTf(), r = pc.getBoundingClientRect(), p = S.corners[i];
+  S.grab = { dx:p.x - ((e.clientX-r.left)*t.d - t.ox)/t.k, dy:p.y - ((e.clientY-r.top)*t.d - t.oy)/t.k };
+  drawPhoto();
+});
+pc.addEventListener('pointermove', e=>{
+  if(S.drag < 0){
+    const h = hitCorner(e);
+    if(h !== S.hover){ S.hover = h; pc.style.cursor = h>=0 ? 'grab' : 'default'; drawPhoto(); }
+    return;
+  }
+  const t = photoTf(), r = pc.getBoundingClientRect();
+  const x = ((e.clientX-r.left)*t.d - t.ox)/t.k + S.grab.dx;
+  const y = ((e.clientY-r.top)*t.d - t.oy)/t.k + S.grab.dy;
+  S.corners[S.drag] = { x:Math.max(0,Math.min(S.wW,x)), y:Math.max(0,Math.min(S.wH,y)) };
+  S.reg = null; S.rectKey = '';
+  drawPhoto(); schedule(100);
+});
+const finishDrag = ()=>{
+  if(S.drag < 0) return;
+  S.drag = -1;
+  if($('usePts').checked && frameMatchesLinea()){
+    applyRegistration(S.corners);
+    updateRegMsg(false);
+  }
+  drawPhoto(); schedule(0);
+};
+pc.addEventListener('pointerup', finishDrag);
+pc.addEventListener('pointercancel', finishDrag);
+
+/* ---------- Result Drawing Canvas + Zoom/Pan + Interactive Caliper ---------- */
+const rc = $('resultCanvas');
+function resultTf(){
+  const d = fitCanvas(rc);
+  const padL = 44*d, padT = 62*d, padR = 32*d, padB = 104*d;
+  const baseK = Math.min((rc.width-padL-padR)/S.warpW, (rc.height-padT-padB)/S.warpH);
+  const k = baseK * S.rzoom;
+  const w = S.warpW * k, h = S.warpH * k;
+  const ox = padL + (rc.width-padL-padR-w)/2 + S.rpanX*d;
+  const oy = padT + (rc.height-padT-padB-h)/2 + S.rpanY*d;
+  return { k, w, h, ox, oy, mmk:S.ppm*k, d };
+}
+
+function drawDim(ctx, dir, a, b, at, from, txt, color, d){
+  const ar=6.5*d, aw=2.5*d;
+  ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=1*d;
+  ctx.beginPath();
+  if(dir==='h'){
+    const s=Math.sign(at-from)||1;
+    ctx.moveTo(a,from+s*3*d); ctx.lineTo(a,at+s*5*d); ctx.moveTo(b,from+s*3*d); ctx.lineTo(b,at+s*5*d);
+    ctx.moveTo(a,at); ctx.lineTo(b,at); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(a,at); ctx.lineTo(a+ar,at-aw); ctx.lineTo(a+ar,at+aw); ctx.closePath();
+    ctx.moveTo(b,at); ctx.lineTo(b-ar,at-aw); ctx.lineTo(b-ar,at+aw); ctx.closePath(); ctx.fill();
+    haloText(ctx, txt, (a+b)/2, at-9*d, 0, 12, color, d);
+  }else{
+    const s=Math.sign(at-from)||1;
+    ctx.moveTo(from+s*3*d,a); ctx.lineTo(at+s*5*d,a); ctx.moveTo(from+s*3*d,b); ctx.lineTo(at+s*5*d,b);
+    ctx.moveTo(at,a); ctx.lineTo(at,b); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(at,a); ctx.lineTo(at-aw,a+ar); ctx.lineTo(at+aw,a+ar); ctx.closePath();
+    ctx.moveTo(at,b); ctx.lineTo(at-aw,b-ar); ctx.lineTo(at+aw,b-ar); ctx.closePath(); ctx.fill();
+    haloText(ctx, txt, at-9*d, (a+b)/2, -Math.PI/2, 12, color, d);
+  }
+  ctx.restore();
+}
+
+function drawResult(){
+  const ctx = rc.getContext('2d');
+  const d = fitCanvas(rc);
+  ctx.clearRect(0, 0, rc.width, rc.height);
+  if(!S.warpedCanvas || !S.dims) return;
+
+  const t = resultTf();
+  // Subtle 10mm drafting grid
+  ctx.save();
+  ctx.strokeStyle = 'rgba(120,130,145,.15)';
+  ctx.lineWidth = 0.8*d;
+  const step10 = 10 * t.mmk;
+  if(step10 >= 8*d){
+    ctx.beginPath();
+    for(let x=0;x<=S.dims.w;x+=10){ const px=t.ox+x*t.mmk; ctx.moveTo(px,t.oy); ctx.lineTo(px,t.oy+t.h); }
+    for(let y=0;y<=S.dims.h;y+=10){ const py=t.oy+y*t.mmk; ctx.moveTo(t.ox,py); ctx.lineTo(t.ox+t.w,py); }
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  if(S.view !== 'none'){
+    const src = (S.view==='mask' && S.maskCanvas) ? S.maskCanvas : S.warpedCanvas;
+    ctx.save();
+    ctx.globalAlpha = S.view==='photo' ? 0.42 : 0.25;
+    ctx.drawImage(src, t.ox, t.oy, t.w, t.h);
+    ctx.restore();
+  }
+
+  // Frame window & margin
+  ctx.strokeStyle = '#2563EB'; ctx.lineWidth = 1.2*d;
+  ctx.strokeRect(t.ox, t.oy, t.w, t.h);
+  const mg = parseFloat($('margin').value) * t.mmk;
+  if(mg > 0){
+    ctx.save(); ctx.setLineDash([5*d,4*d]); ctx.globalAlpha = 0.5;
+    ctx.strokeRect(t.ox+mg, t.oy+mg, t.w-2*mg, t.h-2*mg);
+    ctx.restore();
+  }
+
+  drawDim(ctx, 'h', t.ox, t.ox+t.w, t.oy-18*d, t.oy, fmt1(S.dims.w), '#2563EB', d);
+  drawDim(ctx, 'v', t.oy, t.oy+t.h, t.ox-18*d, t.ox, fmt1(S.dims.h), '#2563EB', d);
+
+  // Vectors
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for(const p of S.paths){
+    ctx.strokeStyle = p.line ? '#2563EB' : (p.hole ? '#D97706' : '#D63B22');
+    ctx.lineWidth = (p.hole || p.line ? 1.5 : 2.1) * d;
+    ctx.beginPath();
+    if(p.segs){
+      p.segs.forEach((g,i)=>{
+        if(i===0) ctx.moveTo(t.ox+g.p0[0]*t.mmk, t.oy+g.p0[1]*t.mmk);
+        if(g.t==='L') ctx.lineTo(t.ox+g.p1[0]*t.mmk, t.oy+g.p1[1]*t.mmk);
+        else ctx.arc(t.ox+g.c.x*t.mmk, t.oy+g.c.y*t.mmk, g.r*t.mmk, g.a0, g.a0+g.s, g.s<0);
+      });
+    }else{
+      p.pts.forEach((q,i)=>{
+        const x = t.ox+q[0]*t.mmk, y = t.oy+q[1]*t.mmk;
+        i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+      });
+    }
+    if(!p.open) ctx.closePath();
+    ctx.stroke();
+  }
+
+  // Exportable dimensions preview (W x H, hole Ø, cutouts)
+  if($('exDims').checked){
+    const dims = computeExportDims(false);
+    drawExportDimsOnCanvas(ctx, t.ox, t.oy, t.mmk, d, { items: dims.items.filter(it => it.role !== 'caliper') });
+  }
+
+  // Interactive caliper measurement overlay
+  if(S.mPts.length){
+    ctx.save();
+    const pts = S.mPts.map(p=>({x:t.ox+p[0]*t.mmk, y:t.oy+p[1]*t.mmk}));
+    if(pts.length === 2){
+      ctx.strokeStyle = '#16A34A'; ctx.lineWidth = 2.2*d;
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y); ctx.stroke();
+      const dx = Math.abs(S.mPts[1][0]-S.mPts[0][0]);
+      const dy = Math.abs(S.mPts[1][1]-S.mPts[0][1]);
+      const distMm = Math.hypot(dx, dy);
+      const mx = (pts[0].x+pts[1].x)/2, my = (pts[0].y+pts[1].y)/2;
+      haloText(ctx, `${distMm.toFixed(2)} mm (Δx:${dx.toFixed(1)} Δy:${dy.toFixed(1)})`, mx, my-14*d, 0, 12.5, '#16A34A', d);
+    }
+    pts.forEach(p=>{
+      ctx.fillStyle='#16A34A'; ctx.strokeStyle='#fff'; ctx.lineWidth=2.5*d;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 5.5*d, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+    ctx.restore();
+  }
+}
+
+/* Result pointer interactions (pan, wheel zoom, pinch zoom, caliper tap) */
+let rPtrs = new Map(), rLastDist = 0, rDragStart = null;
+rc.addEventListener('pointerdown', e=>{
+  if(!S.warpedCanvas) return;
+  rc.setPointerCapture(e.pointerId);
+  rPtrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(S.measureMode && rPtrs.size === 1){
+    const t = resultTf(), r = rc.getBoundingClientRect();
+    let mmX = ((e.clientX-r.left)*t.d - t.ox)/t.mmk;
+    let mmY = ((e.clientY-r.top)*t.d - t.oy)/t.mmk;
+    // Snap to nearest contour vertex within 3 mm
+    let bestD = 3.0;
+    for(const p of S.paths){
+      for(const q of p.pts){
+        const dd = Math.hypot(q[0]-mmX, q[1]-mmY);
+        if(dd < bestD){ bestD = dd; mmX = q[0]; mmY = q[1]; }
+      }
+    }
+    if(S.mPts.length >= 2) S.mPts = [];
+    S.mPts.push([mmX, mmY]);
+    updateCalCotaBtn();
+    drawResult();
+    return;
+  }
+  if(rPtrs.size === 1){
+    rDragStart = { x:e.clientX, y:e.clientY, px:S.rpanX, py:S.rpanY };
+  }else if(rPtrs.size === 2){
+    const arr = [...rPtrs.values()];
+    rLastDist = Math.hypot(arr[1].x-arr[0].x, arr[1].y-arr[0].y);
+    rDragStart = null;
+  }
+});
+rc.addEventListener('pointermove', e=>{
+  if(!rPtrs.has(e.pointerId)) return;
+  rPtrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(rPtrs.size === 2){
+    const arr = [...rPtrs.values()];
+    const nd = Math.hypot(arr[1].x-arr[0].x, arr[1].y-arr[0].y);
+    if(rLastDist > 0){
+      S.rzoom = Math.max(0.6, Math.min(8, S.rzoom * (nd / rLastDist)));
+      drawResult();
+    }
+    rLastDist = nd;
+  }else if(rPtrs.size === 1 && rDragStart && !S.measureMode){
+    S.rpanX = rDragStart.px + (e.clientX - rDragStart.x);
+    S.rpanY = rDragStart.py + (e.clientY - rDragStart.y);
+    drawResult();
+  }
+});
+const endRPtr = e=>{ rPtrs.delete(e.pointerId); if(rPtrs.size < 2) rLastDist = 0; if(rPtrs.size === 0) rDragStart = null; };
+rc.addEventListener('pointerup', endRPtr);
+rc.addEventListener('pointercancel', endRPtr);
+rc.addEventListener('wheel', e=>{
+  if(!S.warpedCanvas) return;
+  e.preventDefault();
+  const f = e.deltaY < 0 ? 1.15 : 1/1.15;
+  S.rzoom = Math.max(0.6, Math.min(8, S.rzoom * f));
+  drawResult();
+}, {passive:false});
+
+/* ---------- Export SVG, DXF, PNG Blueprint & Printable A4 Sheet ---------- */
+function baseName(){ return ($('fname').value.trim() || 'plantilla_tm').replace(/[\\/:*?"<>|]/g,'_'); }
+
+
+/* ---------- Unified Dimension Engine (Canvas, PNG, SVG, DXF, PDF) ---------- */
+function angleInSweep(ang, a0, s){
+  const T = 2 * Math.PI;
+  const norm = v => ((v % T) + T) % T;
+  if(s >= 0) return norm(ang - a0) <= s + 1e-6;
+  return norm(a0 - ang) <= -s + 1e-6;
+}
+
+function pathBounds(p){
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  const add = (x, y) => {
+    if(x < x0) x0 = x; if(x > x1) x1 = x;
+    if(y < y0) y0 = y; if(y > y1) y1 = y;
+  };
+  if(p.segs && p.segs.length){
+    p.segs.forEach(g=>{
+      add(g.p0[0], g.p0[1]);
+      add(g.p1[0], g.p1[1]);
+      if(g.t === 'A'){
+        const cardinals = [0, Math.PI/2, Math.PI, -Math.PI/2];
+        for(const a of cardinals){
+          if(angleInSweep(a, g.a0, g.s)){
+            add(g.c.x + g.r * Math.cos(a), g.c.y + g.r * Math.sin(a));
+          }
+        }
+      }
+    });
+  }else{
+    p.pts.forEach(q => add(q[0], q[1]));
+  }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+}
+
+function arrowTriMm(tip, tail, len=2.6, halfW=0.85){
+  const dx = tail[0] - tip[0], dy = tail[1] - tip[1];
+  const L = Math.hypot(dx, dy) || 1;
+  const al = Math.min(len, L * 0.35);
+  const hw = halfW * (al / len);
+  const ux = dx / L, uy = dy / L;
+  const bx = tip[0] + ux * al, by = tip[1] + uy * al;
+  const nx = -uy * hw, ny = ux * hw;
+  return [tip, [bx + nx, by + ny], [bx - nx, by - ny]];
+}
+
+function makeLinearDim(p1, p2, d1, d2, label, role){
+  const dx = d2[0] - d1[0], dy = d2[1] - d1[1];
+  const L = Math.hypot(dx, dy) || 1;
+  let ang = Math.atan2(dy, dx);
+  if(ang > Math.PI / 2){ ang -= Math.PI; }
+  else if(ang <= -Math.PI / 2){ ang += Math.PI; }
+  const nx = Math.sin(ang), ny = -Math.cos(ang);
+  const mx = (d1[0] + d2[0]) / 2, my = (d1[1] + d2[1]) / 2;
+  const tx = mx + nx * 2.4, ty = my + ny * 2.4;
+
+  const makeExt = (p, d) => {
+    const ex = d[0] - p[0], ey = d[1] - p[1], eL = Math.hypot(ex, ey);
+    if(eL < 0.8) return null;
+    const ux = ex / eL, uy = ey / eL;
+    const gap = Math.min(1.2, eL * 0.25);
+    return [[p[0] + ux * gap, p[1] + uy * gap], [d[0] + ux * 1.8, d[1] + uy * 1.8]];
+  };
+  const ext1 = makeExt(p1, d1), ext2 = makeExt(p2, d2);
+  return {
+    type:'linear', role, p1, p2, d1, d2, ext1, ext2,
+    a1: arrowTriMm(d1, d2), a2: arrowTriMm(d2, d1),
+    tx, ty, ang, label, labelDxf: label, len: L
+  };
+}
+
+function computeExportDims(includeFrameDims){
+  const d = S.dims;
+  if(!d) return { items:[], minX:0, minY:0, maxX:0, maxY:0 };
+  const items = [];
+
+  // 1. Overall W x H for outer parts (or combined open lines if no closed parts exist)
+  const outs = S.paths.filter(p => !p.hole && !p.line).sort((a,b) => b.area - a.area);
+  const partBoxes = [];
+  if(outs.length){
+    outs.slice(0, 8).forEach(p => partBoxes.push(pathBounds(p)));
+  }else if(S.paths.length){
+    let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;
+    S.paths.forEach(p=>{
+      const b = pathBounds(p);
+      if(b.x0<x0) x0=b.x0; if(b.y0<y0) y0=b.y0; if(b.x1>x1) x1=b.x1; if(b.y1>y1) y1=b.y1;
+    });
+    if(x1 > x0 && y1 > y0) partBoxes.push({x0,y0,x1,y1,w:x1-x0,h:y1-y0});
+  }
+
+  partBoxes.forEach(b=>{
+    if(b.w < 1.5 && b.h < 1.5) return;
+    const off = Math.max(6.5, Math.min(9.5, Math.min(b.w, b.h) * 0.14));
+    const useTop = (b.y1 + off + 4 > d.h) && (b.y0 - off - 4 >= 0);
+    const yDim = useTop ? (b.y0 - off) : (b.y1 + off);
+    const yRef = useTop ? b.y0 : b.y1;
+    items.push(makeLinearDim([b.x0, yRef], [b.x1, yRef], [b.x0, yDim], [b.x1, yDim], `${fmt1(b.w)} mm`, 'part'));
+
+    const useLeft = (b.x1 + off + 4 > d.w) && (b.x0 - off - 4 >= 0);
+    const xDim = useLeft ? (b.x0 - off) : (b.x1 + off);
+    const xRef = useLeft ? b.x0 : b.x1;
+    items.push(makeLinearDim([xRef, b.y0], [xRef, b.y1], [xDim, b.y0], [xDim, b.y1], `${fmt1(b.h)} mm`, 'part'));
+  });
+
+  // 2. Holes: detect circular diameter (Ø) or rectangular cutout (W × H)
+  const holes = S.paths.filter(p => p.hole);
+  holes.slice(0, 20).forEach(h=>{
+    const P = (h.raw && h.raw.length >= 6) ? h.raw : h.pts;
+    if(P.length < 4) return;
+    const b = pathBounds(h);
+    const c = lsCircle(P, 0, P.length - 1);
+    let isCirc = false;
+    if(c && c.r >= 1.0 && c.r <= 500){
+      let maxErr = 0;
+      for(let i=0;i<P.length;i++){
+        const e = Math.abs(Math.hypot(P[i][0] - c.x, P[i][1] - c.y) - c.r);
+        if(e > maxErr) maxErr = e;
+      }
+      const diam = 2 * c.r;
+      const aspectDiff = Math.abs(b.w - b.h);
+      if(maxErr <= Math.max(0.65, 0.09 * c.r) &&
+         aspectDiff <= Math.max(0.9, 0.14 * Math.max(b.w, b.h)) &&
+         Math.abs(b.w - diam) <= Math.max(1.2, 0.16 * diam)){
+        isCirc = true;
+      }
+    }
+    if(isCirc){
+      const ang = -Math.PI / 4;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const pA = [c.x - c.r * ca, c.y - c.r * sa];
+      const pB = [c.x + c.r * ca, c.y + c.r * sa];
+      const dirRight = (c.x + c.r + 24 <= d.w);
+      const extLen = Math.max(5.5, Math.min(9.0, c.r * 0.45 + 4));
+      const eAng = dirRight ? ang : (-3 * Math.PI / 4);
+      const pEdge = [c.x + c.r * Math.cos(eAng), c.y + c.r * Math.sin(eAng)];
+      const elbow = [c.x + (c.r + extLen) * Math.cos(eAng), c.y + (c.r + extLen) * Math.sin(eAng)];
+      const shelfLen = 17.5;
+      const shelfEnd = [elbow[0] + (dirRight ? shelfLen : -shelfLen), elbow[1]];
+      const diamTxt = `${fmt1(2 * c.r)} mm`;
+      items.push({
+        type:'diameter', role:'hole',
+        cx:c.x, cy:c.y, r:c.r,
+        pA, pB, a1:arrowTriMm(pA, pB, 2.0, 0.65), a2:arrowTriMm(pB, pA, 2.0, 0.65),
+        pEdge, elbow, shelfEnd, dirRight,
+        tx:(elbow[0] + shelfEnd[0]) / 2, ty:elbow[1] - 1.6,
+        label:'\u00D8 ' + diamTxt, labelDxf:'%%c' + diamTxt
+      });
+    }else if(Math.max(b.w, b.h) >= 5.0){
+      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      const dirRight = (b.x1 + 22 <= d.w);
+      const anchor = dirRight ? [b.x1, b.y0] : [b.x0, b.y0];
+      const elbow = [anchor[0] + (dirRight ? 5.5 : -5.5), anchor[1] - 5.5];
+      const shelfEnd = [elbow[0] + (dirRight ? 20 : -20), elbow[1]];
+      items.push({
+        type:'callout', role:'hole',
+        cx, cy, anchor, elbow, shelfEnd, dirRight,
+        tx:(elbow[0] + shelfEnd[0]) / 2, ty:elbow[1] - 1.6,
+        label:`${fmt1(b.w)}\u00D7${fmt1(b.h)} mm`,
+        labelDxf:`${fmt1(b.w)}x${fmt1(b.h)} mm`
+      });
+    }
+  });
+
+  // 3. Active interactive Caliper measurement (2 points)
+  if(S.mPts.length === 2){
+    const p1 = S.mPts[0], p2 = S.mPts[1];
+    const distMm = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    if(distMm >= 0.5){
+      items.push(makeLinearDim(p1, p2, p1, p2, `${distMm.toFixed(1)} mm`, 'caliper'));
+    }
+  }
+
+  // 4. Frame outer dimensions (only when exporting frame)
+  if(includeFrameDims){
+    items.push(makeLinearDim([0, 0], [d.w, 0], [0, -7.5], [d.w, -7.5], `${fmt1(d.w)} mm`, 'frame'));
+    items.push(makeLinearDim([0, 0], [0, d.h], [-7.5, 0], [-7.5, d.h], `${fmt1(d.h)} mm`, 'frame'));
+  }
+
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  const addP = (x, y) => {
+    if(x < minX) minX = x; if(x > maxX) maxX = x;
+    if(y < minY) minY = y; if(y > maxY) maxY = y;
+  };
+  items.forEach(it=>{
+    if(it.type === 'linear'){
+      addP(it.d1[0], it.d1[1]); addP(it.d2[0], it.d2[1]);
+      if(it.ext1){ addP(it.ext1[0][0], it.ext1[0][1]); addP(it.ext1[1][0], it.ext1[1][1]); }
+      if(it.ext2){ addP(it.ext2[0][0], it.ext2[0][1]); addP(it.ext2[1][0], it.ext2[1][1]); }
+      addP(it.tx - 6, it.ty - 4); addP(it.tx + 6, it.ty + 4);
+    }else if(it.type === 'diameter'){
+      addP(it.elbow[0], it.elbow[1]); addP(it.shelfEnd[0], it.shelfEnd[1]);
+      addP(it.tx - 9, it.ty - 4); addP(it.tx + 9, it.ty + 3);
+    }else if(it.type === 'callout'){
+      addP(it.elbow[0], it.elbow[1]); addP(it.shelfEnd[0], it.shelfEnd[1]);
+      addP(it.tx - 10, it.ty - 4); addP(it.tx + 10, it.ty + 3);
+    }
+  });
+  if(minX > maxX){ minX = 0; minY = 0; maxX = d.w; maxY = d.h; }
+  return { items, minX, minY, maxX, maxY };
+}
+
+function drawExportDimsOnCanvas(ctx, ox, oy, mmk, d, dims){
+  const colOf = role => role==='caliper' ? '#16A34A' : (role==='frame' ? '#2563EB' : (role==='hole' ? '#B45309' : '#222428'));
+  const toC = p => [ox + p[0]*mmk, oy + p[1]*mmk];
+  const drawTri = tri => {
+    const [a,b,c] = tri.map(toC);
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.closePath(); ctx.fill();
+  };
+  dims.items.forEach(it=>{
+    const col = colOf(it.role);
+    ctx.save();
+    ctx.strokeStyle = col; ctx.fillStyle = col;
+    ctx.lineWidth = (it.role==='caliper' ? 1.5 : 1.0) * d;
+    if(it.type === 'linear'){
+      ctx.beginPath();
+      if(it.ext1){ const [a,b]=it.ext1.map(toC); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+      if(it.ext2){ const [a,b]=it.ext2.map(toC); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+      const [da,db] = [toC(it.d1), toC(it.d2)];
+      ctx.moveTo(da[0],da[1]); ctx.lineTo(db[0],db[1]);
+      ctx.stroke();
+      drawTri(it.a1); drawTri(it.a2);
+      const [tx, ty] = toC([it.tx, it.ty]);
+      haloText(ctx, it.label, tx, ty, it.ang, 11.5, col, d);
+    }else if(it.type === 'diameter'){
+      const c = toC([it.cx, it.cy]);
+      const cr = Math.min(3.0, it.r * 0.45) * mmk;
+      ctx.beginPath();
+      ctx.moveTo(c[0]-cr, c[1]); ctx.lineTo(c[0]+cr, c[1]);
+      ctx.moveTo(c[0], c[1]-cr); ctx.lineTo(c[0], c[1]+cr);
+      const [pa,pb,pe,el,se] = [it.pA,it.pB,it.pEdge,it.elbow,it.shelfEnd].map(toC);
+      ctx.moveTo(pa[0],pa[1]); ctx.lineTo(pb[0],pb[1]);
+      ctx.moveTo(pe[0],pe[1]); ctx.lineTo(el[0],el[1]); ctx.lineTo(se[0],se[1]);
+      ctx.stroke();
+      drawTri(it.a1); drawTri(it.a2);
+      const [tx, ty] = toC([it.tx, it.ty]);
+      haloText(ctx, it.label, tx, ty, 0, 10.5, col, d);
+    }else if(it.type === 'callout'){
+      const c = toC([it.cx, it.cy]), cr = 2.0 * mmk;
+      const [an,el,se] = [it.anchor,it.elbow,it.shelfEnd].map(toC);
+      ctx.beginPath();
+      ctx.moveTo(c[0]-cr, c[1]); ctx.lineTo(c[0]+cr, c[1]);
+      ctx.moveTo(c[0], c[1]-cr); ctx.lineTo(c[0], c[1]+cr);
+      ctx.moveTo(an[0],an[1]); ctx.lineTo(el[0],el[1]); ctx.lineTo(se[0],se[1]);
+      ctx.stroke();
+      const [tx, ty] = toC([it.tx, it.ty]);
+      haloText(ctx, it.label, tx, ty, 0, 10.5, col, d);
+    }
+    ctx.restore();
+  });
+}
+
+function buildPngBlueprintBlob(cb){
+  if(!S.warpedCanvas || !S.dims) return;
+  const d = S.dims;
+  const withDims = $('exDims').checked;
+  const dims = withDims ? computeExportDims($('exFrame').checked) : null;
+  let minX = 0, minY = 0, maxX = d.w, maxY = d.h;
+  if(dims){
+    minX = Math.min(minX, dims.minX - 6);
+    minY = Math.min(minY, dims.minY - 6);
+    maxX = Math.max(maxX, dims.maxX + 6);
+    maxY = Math.max(maxY, dims.maxY + 6);
+  }
+  const spanW = maxX - minX + 16, spanH = maxY - minY + 26;
+  const scale = Math.min(12, 2200 / Math.max(spanW, spanH));
+  const cw = Math.round(spanW * scale), ch = Math.round(spanH * scale);
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  const ctx = c.getContext('2d');
+  const pxScale = scale / 6.5;
+
+  ctx.fillStyle = '#FBFBF7'; ctx.fillRect(0, 0, cw, ch);
+  const ox = (8 - minX) * scale, oy = (8 - minY) * scale;
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(120,130,145,.16)'; ctx.lineWidth = Math.max(1, 0.7 * pxScale);
+  ctx.beginPath();
+  for(let x=0;x<=d.w;x+=10){ const px=ox+x*scale; ctx.moveTo(px,oy); ctx.lineTo(px,oy+d.h*scale); }
+  for(let y=0;y<=d.h;y+=10){ const py=oy+y*scale; ctx.moveTo(ox,py); ctx.lineTo(ox+d.w*scale,py); }
+  ctx.stroke();
+  ctx.restore();
+
+  if(S.view !== 'none'){
+    const src = (S.view==='mask' && S.maskCanvas) ? S.maskCanvas : S.warpedCanvas;
+    ctx.save(); ctx.globalAlpha = S.view==='photo' ? 0.35 : 0.22;
+    ctx.drawImage(src, ox, oy, d.w*scale, d.h*scale);
+    ctx.restore();
+  }
+
+  ctx.strokeStyle = '#2563EB'; ctx.lineWidth = Math.max(1, 1.0 * pxScale);
+  ctx.strokeRect(ox, oy, d.w*scale, d.h*scale);
+
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for(const p of S.paths){
+    ctx.strokeStyle = p.line ? '#2563EB' : (p.hole ? '#D97706' : '#D63B22');
+    ctx.lineWidth = Math.max(1.5, (p.hole || p.line ? 1.5 : 2.2) * pxScale);
+    ctx.beginPath();
+    if(p.segs){
+      p.segs.forEach((g,i)=>{
+        if(i===0) ctx.moveTo(ox+g.p0[0]*scale, oy+g.p0[1]*scale);
+        if(g.t==='L') ctx.lineTo(ox+g.p1[0]*scale, oy+g.p1[1]*scale);
+        else ctx.arc(ox+g.c.x*scale, oy+g.c.y*scale, g.r*scale, g.a0, g.a0+g.s, g.s<0);
+      });
+    }else{
+      p.pts.forEach((q,i)=>{ const x=ox+q[0]*scale, y=oy+q[1]*scale; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    }
+    if(!p.open) ctx.closePath();
+    ctx.stroke();
+  }
+
+  if(withDims && dims){
+    drawExportDimsOnCanvas(ctx, ox, oy, scale, pxScale, dims);
+  }
+
+  ctx.fillStyle = '#222428';
+  ctx.font = `700 ${Math.round(13*pxScale)}px ui-monospace, Menlo, monospace`;
+  ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
+  const offMm = parseFloat($('offsetMm').value)||0;
+  ctx.fillText(`${baseName()}  ·  Piezas: ${$('sParts').textContent}  ·  Mayor: ${$('sBbox').textContent}  ·  Holgura: ${offMm>=0?'+':''}${offMm.toFixed(2)} mm`, 12*pxScale, ch - 8*pxScale);
+  c.toBlob(cb, 'image/png');
+}
+
+function svgEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildSvgString(){
+  const d = S.dims;
+  const withDims = $('exDims').checked;
+  const dims = withDims ? computeExportDims($('exFrame').checked) : null;
+  let ox = 0, oy = 0, svgW = d.w, svgH = d.h;
+  if(dims){
+    const padL = Math.max(0, Math.ceil(-dims.minX + 3));
+    const padT = Math.max(0, Math.ceil(-dims.minY + 3));
+    const padR = Math.max(0, Math.ceil(dims.maxX - d.w + 3));
+    const padB = Math.max(0, Math.ceil(dims.maxY - d.h + 3));
+    ox = padL; oy = padT;
+    svgW = d.w + padL + padR;
+    svgH = d.h + padT + padB;
+  }
+
+  const parts = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<!-- TemplateMatic 2000 by Cubic · escala 1:1 en mm · holgura ${parseFloat($('offsetMm').value||0).toFixed(2)} mm -->`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt3(svgW)}mm" height="${fmt3(svgH)}mm" viewBox="0 0 ${fmt3(svgW)} ${fmt3(svgH)}">`
+  ];
+  if($('exFrame').checked){
+    parts.push(`  <rect id="FRAME" x="${fmt3(ox)}" y="${fmt3(oy)}" width="${fmt3(d.w)}" height="${fmt3(d.h)}" fill="none" stroke="#999999" stroke-width="0.2"/>`);
+  }
+  if($('exScaleBar').checked){
+    const y = oy + Math.max(4, d.h - 4);
+    parts.push(`  <g id="SCALE_50MM" stroke="#2563EB" stroke-width="0.25" fill="#2563EB"><line x1="${fmt3(ox+5)}" y1="${fmt3(y)}" x2="${fmt3(ox+55)}" y2="${fmt3(y)}"/><line x1="${fmt3(ox+5)}" y1="${fmt3(y-1.5)}" x2="${fmt3(ox+5)}" y2="${fmt3(y+1.5)}"/><line x1="${fmt3(ox+55)}" y1="${fmt3(y-1.5)}" x2="${fmt3(ox+55)}" y2="${fmt3(y+1.5)}"/><text x="${fmt3(ox+30)}" y="${fmt3(y-1.8)}" font-family="sans-serif" font-size="3" text-anchor="middle" stroke="none">50 mm</text></g>`);
+  }
+  const toD = list => list.map(p=>{
+    if(p.segs){
+      let o = 'M' + fmt3(ox + p.segs[0].p0[0]) + ' ' + fmt3(oy + p.segs[0].p0[1]);
+      p.segs.forEach(g=>{
+        o += g.t==='L'
+          ? ' L'+fmt3(ox + g.p1[0])+' '+fmt3(oy + g.p1[1])
+          : ' A'+fmt3(g.r)+' '+fmt3(g.r)+' 0 0 '+(g.s>0?1:0)+' '+fmt3(ox + g.p1[0])+' '+fmt3(oy + g.p1[1]);
+      });
+      return o + (p.open ? '' : ' Z');
+    }
+    return 'M' + p.pts.map(q=>fmt3(ox + q[0])+' '+fmt3(oy + q[1])).join(' L') + (p.open ? '' : ' Z');
+  }).join(' ');
+
+  const closed = S.paths.filter(p=>!p.line);
+  const lines = S.paths.filter(p=>p.line);
+  if(closed.length) parts.push(`  <path id="CONTOUR" d="${toD(closed)}" fill="none" fill-rule="evenodd" stroke="#000000" stroke-width="0.2"/>`);
+  if(lines.length) parts.push(`  <path id="ENGRAVE_LINES" d="${toD(lines)}" fill="none" stroke="#0000FF" stroke-width="0.2"/>`);
+
+  if(withDims && dims && dims.items.length){
+    const colOf = role => role==='caliper' ? '#16A34A' : (role==='frame' ? '#2563EB' : (role==='hole' ? '#B45309' : '#222428'));
+    const ln = (a, b, col) => `    <line x1="${fmt3(ox+a[0])}" y1="${fmt3(oy+a[1])}" x2="${fmt3(ox+b[0])}" y2="${fmt3(oy+b[1])}" stroke="${col}" stroke-width="0.2"/>`;
+    const tri = (t, col) => `    <polygon points="${t.map(p=>fmt3(ox+p[0])+','+fmt3(oy+p[1])).join(' ')}" fill="${col}" stroke="none"/>`;
+    parts.push('  <g id="DIMENSIONS" font-family="Arial, Helvetica, sans-serif" font-weight="600">');
+    dims.items.forEach(it=>{
+      const col = colOf(it.role);
+      if(it.type === 'linear'){
+        if(it.ext1) parts.push(ln(it.ext1[0], it.ext1[1], col));
+        if(it.ext2) parts.push(ln(it.ext2[0], it.ext2[1], col));
+        parts.push(ln(it.d1, it.d2, col));
+        parts.push(tri(it.a1, col));
+        parts.push(tri(it.a2, col));
+        const deg = Math.round((it.ang * 180 / Math.PI) * 100) / 100;
+        const tx = fmt3(ox + it.tx), ty = fmt3(oy + it.ty);
+        const tf = Math.abs(deg) > 0.05 ? ` transform="rotate(${deg} ${tx} ${ty})"` : '';
+        parts.push(`    <text x="${tx}" y="${ty}" font-size="3.2" fill="${col}" text-anchor="middle" dominant-baseline="central"${tf}>${svgEsc(it.label)}</text>`);
+      }else if(it.type === 'diameter'){
+        const cr = Math.min(3.0, it.r * 0.45);
+        parts.push(ln([it.cx-cr, it.cy], [it.cx+cr, it.cy], col));
+        parts.push(ln([it.cx, it.cy-cr], [it.cx, it.cy+cr], col));
+        parts.push(ln(it.pA, it.pB, col));
+        parts.push(tri(it.a1, col));
+        parts.push(tri(it.a2, col));
+        parts.push(ln(it.pEdge, it.elbow, col));
+        parts.push(ln(it.elbow, it.shelfEnd, col));
+        parts.push(`    <text x="${fmt3(ox+it.tx)}" y="${fmt3(oy+it.ty)}" font-size="3.0" fill="${col}" text-anchor="middle">${svgEsc(it.label)}</text>`);
+      }else if(it.type === 'callout'){
+        const cr = 2.0;
+        parts.push(ln([it.cx-cr, it.cy], [it.cx+cr, it.cy], col));
+        parts.push(ln([it.cx, it.cy-cr], [it.cx, it.cy+cr], col));
+        parts.push(ln(it.anchor, it.elbow, col));
+        parts.push(ln(it.elbow, it.shelfEnd, col));
+        parts.push(`    <text x="${fmt3(ox+it.tx)}" y="${fmt3(oy+it.ty)}" font-size="3.0" fill="${col}" text-anchor="middle">${svgEsc(it.label)}</text>`);
+      }
+    });
+    parts.push('  </g>');
+  }
+
+  parts.push('</svg>');
+  return parts.join('\n');
+}
+
+function buildDxfString(){
+  const d = S.dims, L = [];
+  const g = (c,v)=>L.push(String(c), String(v));
+  g(0,'SECTION'); g(2,'HEADER');
+  g(9,'$INSUNITS'); g(70,4);
+  g(9,'$MEASUREMENT'); g(70,1);
+  g(0,'ENDSEC');
+  g(0,'SECTION'); g(2,'ENTITIES');
+  const col = {CONTOUR:7, HOLE:1, FRAME:8, LINE:5, SCALE:4, DIMENSIONS:3};
+  const poly = (layer, verts, closed)=>{
+    g(0,'POLYLINE'); g(8,layer); g(62,col[layer]||7); g(66,1); g(70,closed?1:0); g(10,0); g(20,0); g(30,0);
+    verts.forEach(v=>{
+      g(0,'VERTEX'); g(8,layer); g(10,fmt3(v[0])); g(20,fmt3(d.h - v[1])); g(30,0);
+      if(v[2]) g(42, (Math.round(v[2]*1e6)/1e6).toString());
+    });
+    g(0,'SEQEND'); g(8,layer);
+  };
+  const dxfLine = (layer, a, b)=>{
+    g(0,'LINE'); g(8,layer); g(62,col[layer]||3);
+    g(10,fmt3(a[0])); g(20,fmt3(d.h - a[1])); g(30,0);
+    g(11,fmt3(b[0])); g(21,fmt3(d.h - b[1])); g(31,0);
+  };
+  const dxfText = (layer, x, y, h, str, angDeg=0)=>{
+    const dx = fmt3(x), dy = fmt3(d.h - y);
+    g(0,'TEXT'); g(8,layer); g(62,col[layer]||3);
+    g(10,dx); g(20,dy); g(30,0);
+    g(40,fmt3(h)); g(1,str);
+    if(Math.abs(angDeg) > 0.05) g(50,(Math.round(angDeg*100)/100).toString());
+    g(72,1); g(73,2);
+    g(11,dx); g(21,dy); g(31,0);
+  };
+
+  if($('exFrame').checked) poly('FRAME', [[0,0],[d.w,0],[d.w,d.h],[0,d.h]], true);
+  if($('exScaleBar').checked) poly('SCALE', [[5, d.h-4],[55, d.h-4]], false);
+  S.paths.forEach(p=>{
+    const layer = p.line ? 'LINE' : (p.hole ? 'HOLE' : 'CONTOUR');
+    if(p.segs){
+      const v = p.segs.map(sg=>[sg.p0[0], sg.p0[1], sg.t==='A' ? Math.tan(-sg.s/4) : 0]);
+      if(p.open){ const e = p.segs[p.segs.length-1].p1; v.push([e[0], e[1], 0]); }
+      poly(layer, v, !p.open);
+    }else{
+      poly(layer, p.pts, !p.open);
+    }
+  });
+
+  if($('exDims').checked){
+    const dims = computeExportDims($('exFrame').checked);
+    dims.items.forEach(it=>{
+      const LYR = 'DIMENSIONS';
+      if(it.type === 'linear'){
+        if(it.ext1) dxfLine(LYR, it.ext1[0], it.ext1[1]);
+        if(it.ext2) dxfLine(LYR, it.ext2[0], it.ext2[1]);
+        dxfLine(LYR, it.d1, it.d2);
+        poly(LYR, it.a1, true);
+        poly(LYR, it.a2, true);
+        const angDeg = -(it.ang * 180 / Math.PI);
+        dxfText(LYR, it.tx, it.ty, 3.0, it.labelDxf, angDeg);
+      }else if(it.type === 'diameter'){
+        const cr = Math.min(3.0, it.r * 0.45);
+        dxfLine(LYR, [it.cx-cr, it.cy], [it.cx+cr, it.cy]);
+        dxfLine(LYR, [it.cx, it.cy-cr], [it.cx, it.cy+cr]);
+        dxfLine(LYR, it.pA, it.pB);
+        poly(LYR, it.a1, true);
+        poly(LYR, it.a2, true);
+        dxfLine(LYR, it.pEdge, it.elbow);
+        dxfLine(LYR, it.elbow, it.shelfEnd);
+        dxfText(LYR, it.tx, it.ty - 0.6, 2.8, it.labelDxf, 0);
+      }else if(it.type === 'callout'){
+        const cr = 2.0;
+        dxfLine(LYR, [it.cx-cr, it.cy], [it.cx+cr, it.cy]);
+        dxfLine(LYR, [it.cx, it.cy-cr], [it.cx, it.cy+cr]);
+        dxfLine(LYR, it.anchor, it.elbow);
+        dxfLine(LYR, it.elbow, it.shelfEnd);
+        dxfText(LYR, it.tx, it.ty - 0.6, 2.8, it.labelDxf, 0);
+      }
+    });
+  }
+
+  g(0,'ENDSEC'); g(0,'EOF');
+  return L.join('\r\n') + '\r\n';
+}
+
+/* ---------- Pure-JS Vector PDF 1.4 Engine (Exact A4 1:1 in mm) ---------- */
+const MM_TO_PT = 72 / 25.4;
+
+function pdfEsc(str){
+  let out = '';
+  for(let i=0;i<str.length;i++){
+    const code = str.charCodeAt(i);
+    if(code === 40 || code === 41 || code === 92){
+      out += '\\' + str[i];
+    }else if(code >= 32 && code <= 126){
+      out += str[i];
+    }else if(code >= 160 && code <= 255){
+      // WinAnsiEncoding matches Latin-1 for 0xA0..0xFF (áéíóúñ×°± etc.)
+      out += '\\' + code.toString(8).padStart(3, '0');
+    }else if(code === 0x2022 || code === 0x00B7){
+      out += '\\267';
+    }else{
+      out += ' ';
+    }
+  }
+  return out;
+}
+
+function pdfNum(v){
+  const r = Math.round(v * 1000) / 1000;
+  return Object.is(r, -0) ? '0' : String(r);
+}
+
+/* Convert circular arc (cx, cy, r, a0, sweep) into array of cubic Bezier segments in mm */
+function arcToBeziers(cx, cy, r, a0, sweep){
+  const nSeg = Math.max(1, Math.ceil(Math.abs(sweep) / (Math.PI / 2)));
+  const dA = sweep / nSeg;
+  const k = (4 / 3) * Math.tan(dA / 4);
+  const segs = [];
+  for(let i=0;i<nSeg;i++){
+    const t0 = a0 + i * dA;
+    const t1 = t0 + dA;
+    const c0 = Math.cos(t0), s0 = Math.sin(t0);
+    const c1 = Math.cos(t1), s1 = Math.sin(t1);
+    const x0 = cx + r * c0, y0 = cy + r * s0;
+    const x3 = cx + r * c1, y3 = cy + r * s1;
+    const x1 = x0 - k * r * s0, y1 = y0 + k * r * c0;
+    const x2 = x3 + k * r * s1, y2 = y3 - k * r * c1;
+    segs.push([[x1, y1], [x2, y2], [x3, y3]]);
+  }
+  return segs;
+}
+
+function assemblePdf14(pageWmm, pageHmm, streamText){
+  const enc = new TextEncoder();
+  const wPt = pdfNum(pageWmm * MM_TO_PT);
+  const hPt = pdfNum(pageHmm * MM_TO_PT);
+  const streamBytes = enc.encode(streamText);
+
+  const objs = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt} ${hPt}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n`,
+    '4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n',
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n'
+  ];
+
+  const chunks = [];
+  let offset = 0;
+  const pushBytes = b => { chunks.push(b); offset += b.length; };
+  const pushStr = s => pushBytes(enc.encode(s));
+
+  pushStr('%PDF-1.4\n%TemplateMatic 2000 by Cubic\n');
+  const offsets = [0];
+  for(const o of objs){
+    offsets.push(offset);
+    pushStr(o);
+  }
+  offsets.push(offset);
+  pushStr(`6 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`);
+  pushBytes(streamBytes);
+  pushStr('\nendstream\nendobj\n');
+
+  const xrefOff = offset;
+  let xref = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+  for(let i=1;i<offsets.length;i++){
+    xref += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  }
+  xref += `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOff}\n%%EOF\n`;
+  pushStr(xref);
+
+  const total = new Uint8Array(offset);
+  let pos = 0;
+  for(const ch of chunks){ total.set(ch, pos); pos += ch.length; }
+  return total;
+}
+
+function getPrinterCal(){
+  const cx = parseFloat($('calX').value);
+  const cy = parseFloat($('calY').value);
+  return {
+    pctX: (cx >= 85 && cx <= 115) ? cx : 100,
+    pctY: (cy >= 85 && cy <= 115) ? cy : 100
+  };
+}
+
+function buildPartPdfA4Bytes(){
+  const d = S.dims;
+  const cal = getPrinterCal();
+  const sx = cal.pctX / 100;
+  const sy = cal.pctY / 100;
+  const withDims = $('exDims').checked;
+  const dims = withDims ? computeExportDims($('exFrame').checked) : null;
+
+  let pMinX = 1e9, pMinY = 1e9, pMaxX = -1e9, pMaxY = -1e9;
+  const addPartPt = (x, y) => {
+    if(x < pMinX) pMinX = x; if(x > pMaxX) pMaxX = x;
+    if(y < pMinY) pMinY = y; if(y > pMaxY) pMaxY = y;
+  };
+  if($('exFrame').checked){
+    addPartPt(0, 0); addPartPt(d.w, d.h);
+  }
+  S.paths.forEach(p=>{
+    const b = pathBounds(p);
+    addPartPt(b.x0, b.y0); addPartPt(b.x1, b.y1);
+  });
+  if(pMinX > pMaxX){ pMinX=0; pMinY=0; pMaxX=d.w; pMaxY=d.h; }
+  const partW = pMaxX - pMinX, partH = pMaxY - pMinY;
+
+  let minX = pMinX, minY = pMinY, maxX = pMaxX, maxY = pMaxY;
+  if(withDims && dims && dims.items.length){
+    minX = Math.min(minX, dims.minX); minY = Math.min(minY, dims.minY);
+    maxX = Math.max(maxX, dims.maxX); maxY = Math.max(maxY, dims.maxY);
+  }
+  const bw = maxX - minX, bh = maxY - minY;
+  const orient = $('pdfOrient').value;
+  let pageW = 210, pageH = 297;
+  if(orient === 'landscape' || (orient === 'auto' && bw > bh)){
+    pageW = 297; pageH = 210;
+  }
+
+  const cx0 = (minX + maxX) / 2, cy0 = (minY + maxY) / 2;
+  const px0 = pageW / 2, py0 = pageH / 2;
+  const toPtNum = (x, y) => [
+    (px0 + (x - cx0) * sx) * MM_TO_PT,
+    (py0 - (y - cy0) * sy) * MM_TO_PT
+  ];
+  const toPt = (x, y) => { const p = toPtNum(x, y); return [pdfNum(p[0]), pdfNum(p[1])]; };
+  const pgPt = (xmm, ymm) => [pdfNum(xmm * MM_TO_PT), pdfNum(ymm * MM_TO_PT)];
+
+  const cmd = [];
+  const linePt = (x1, y1, x2, y2) => cmd.push(`${pdfNum(x1)} ${pdfNum(y1)} m ${pdfNum(x2)} ${pdfNum(y2)} l S`);
+  const drawText = (font, sizePt, xmm, ymm, txt, rgb='0.2 0.2 0.2') => {
+    const [tx, ty] = pgPt(xmm, ymm);
+    cmd.push(`BT /${font} ${pdfNum(sizePt)} Tf ${rgb} rg ${tx} ${ty} Td (${pdfEsc(txt)}) Tj ET`);
+  };
+  const drawCenteredRotText = (font, sizePt, xmm, ymm, txt, angRadPdf, rgb) => {
+    const [cxPt, cyPt] = toPtNum(xmm, ymm);
+    const estW = sizePt * 0.54 * txt.length;
+    const c = Math.cos(angRadPdf), s = Math.sin(angRadPdf);
+    const tx = cxPt - (estW / 2) * c + (0.33 * sizePt) * s;
+    const ty = cyPt - (estW / 2) * s - (0.33 * sizePt) * c;
+    cmd.push(`BT /${font} ${pdfNum(sizePt)} Tf ${rgb} rg ${pdfNum(c)} ${pdfNum(s)} ${pdfNum(-s)} ${pdfNum(c)} ${pdfNum(tx)} ${pdfNum(ty)} Tm (${pdfEsc(txt)}) Tj ET`);
+  };
+
+  if($('pdfCross').checked){
+    cmd.push('q');
+    cmd.push('0.45 w 0.65 0.72 0.85 RG [3 2] 0 d');
+    const armX = 12 * sx * MM_TO_PT, armY = 12 * sy * MM_TO_PT;
+    const cpx = px0 * MM_TO_PT, cpy = py0 * MM_TO_PT;
+    linePt(cpx - armX, cpy, cpx + armX, cpy);
+    linePt(cpx, cpy - armY, cpx, cpy + armY);
+    cmd.push('[] 0 d');
+
+    const rx0 = (px0 - 50 * sx) * MM_TO_PT;
+    const rx1 = (px0 + 50 * sx) * MM_TO_PT;
+    const ry = 14 * MM_TO_PT;
+    cmd.push('0.6 w 0.14 0.39 0.92 RG');
+    linePt(rx0, ry, rx1, ry);
+    for(let mm=0;mm<=100;mm+=10){
+      const tx = rx0 + mm * sx * MM_TO_PT;
+      const tk = (mm%50===0 ? 2.6 : 1.4) * MM_TO_PT;
+      linePt(tx, ry - tk, tx, ry + tk);
+    }
+    drawText('F2', 7.5, px0 - 24, 17.5, 'Regla X: 100.0 mm (verificar con calibre)', '0.14 0.39 0.92');
+
+    const ly0 = (py0 - 50 * sy) * MM_TO_PT;
+    const ly1 = (py0 + 50 * sy) * MM_TO_PT;
+    const lx = 12 * MM_TO_PT;
+    linePt(lx, ly0, lx, ly1);
+    for(let mm=0;mm<=100;mm+=10){
+      const ty = ly0 + mm * sy * MM_TO_PT;
+      const tk = (mm%50===0 ? 2.6 : 1.4) * MM_TO_PT;
+      linePt(lx - tk, ty, lx + tk, ty);
+    }
+    drawText('F2', 7.5, 16, py0 + 48 * sy, 'Y: 100.0 mm', '0.14 0.39 0.92');
+
+    const ccx = (pageW - 22) * MM_TO_PT, ccy = (pageH - 22) * MM_TO_PT;
+    const chx = 10 * sx * MM_TO_PT, chy = 10 * sy * MM_TO_PT;
+    cmd.push('0.5 w 0.35 0.35 0.35 RG');
+    linePt(ccx - chx, ccy, ccx + chx, ccy);
+    linePt(ccx, ccy - chy, ccx, ccy + chy);
+    drawText('F1', 6.5, pageW - 33, pageH - 36, 'Cruz 20x20 mm', '0.35 0.35 0.35');
+    cmd.push('Q');
+  }
+
+  const offMm = parseFloat($('offsetMm').value) || 0;
+  drawText('F2', 9, 12, pageH - 11, `${baseName()}  ·  Escala 1:1 (A4 ${pageW}x${pageH} mm)`, '0.12 0.13 0.15');
+  drawText('F1', 7.5, 12, pageH - 15.5, `Contorno: ${fmt1(partW)} x ${fmt1(partH)} mm  ·  Holgura: ${offMm>=0?'+':''}${offMm.toFixed(2)} mm  ·  Calibracion impresora X:${cal.pctX.toFixed(2)}% Y:${cal.pctY.toFixed(2)}%`, '0.35 0.37 0.40');
+  drawText('F1', 7, 12, 6.5, 'IMPORTANTE: Imprimir al 100% (Tamano real / Sin escalar). Generado con TemplateMatic 2000 by Cubic.', '0.35 0.37 0.40');
+
+  if($('exFrame').checked){
+    cmd.push('q 0.5 w 0.6 0.6 0.6 RG [4 3] 0 d');
+    const [fx0, fy0] = toPt(0, 0);
+    const [fx1, fy1] = toPt(d.w, d.h);
+    cmd.push(`${fx0} ${fy0} m ${fx1} ${fy0} l ${fx1} ${fy1} l ${fx0} ${fy1} l h S Q`);
+  }
+
+  cmd.push('q 1 J 1 j');
+  S.paths.forEach(p=>{
+    if(p.line){
+      cmd.push('0.55 w 0.14 0.39 0.92 RG');
+    }else if(p.hole){
+      cmd.push('0.65 w 0.78 0.25 0.12 RG');
+    }else{
+      cmd.push('0.75 w 0 0 0 RG');
+    }
+    if(p.segs && p.segs.length){
+      const [mx, my] = toPt(p.segs[0].p0[0], p.segs[0].p0[1]);
+      cmd.push(`${mx} ${my} m`);
+      p.segs.forEach(g=>{
+        if(g.t === 'L'){
+          const [lx, ly] = toPt(g.p1[0], g.p1[1]);
+          cmd.push(`${lx} ${ly} l`);
+        }else{
+          const bs = arcToBeziers(g.c.x, g.c.y, g.r, g.a0, g.s);
+          bs.forEach(b=>{
+            const [x1,y1] = toPt(b[0][0], b[0][1]);
+            const [x2,y2] = toPt(b[1][0], b[1][1]);
+            const [x3,y3] = toPt(b[2][0], b[2][1]);
+            cmd.push(`${x1} ${y1} ${x2} ${y2} ${x3} ${y3} c`);
+          });
+        }
+      });
+      cmd.push(p.open ? 'S' : 'h S');
+    }else if(p.pts.length >= 2){
+      p.pts.forEach((q, i)=>{
+        const [px, py] = toPt(q[0], q[1]);
+        cmd.push(`${px} ${py} ${i ? 'l' : 'm'}`);
+      });
+      cmd.push(p.open ? 'S' : 'h S');
+    }
+  });
+  cmd.push('Q');
+
+  if(withDims && dims && dims.items.length){
+    const rgbOf = role => role==='caliper' ? '0.09 0.64 0.29' : (role==='frame' ? '0.14 0.39 0.92' : (role==='hole' ? '0.70 0.32 0.04' : '0.16 0.18 0.20'));
+    const pLine = (a, b) => {
+      const [x1,y1] = toPt(a[0], a[1]), [x2,y2] = toPt(b[0], b[1]);
+      cmd.push(`${x1} ${y1} m ${x2} ${y2} l S`);
+    };
+    const pTri = tri => {
+      const [a,b,c] = tri.map(q => toPt(q[0], q[1]));
+      cmd.push(`${a[0]} ${a[1]} m ${b[0]} ${b[1]} l ${c[0]} ${c[1]} l h f`);
+    };
+    cmd.push('q 0.5 w');
+    dims.items.forEach(it=>{
+      const rgb = rgbOf(it.role);
+      cmd.push(`${rgb} RG ${rgb} rg`);
+      if(it.type === 'linear'){
+        if(it.ext1) pLine(it.ext1[0], it.ext1[1]);
+        if(it.ext2) pLine(it.ext2[0], it.ext2[1]);
+        pLine(it.d1, it.d2);
+        pTri(it.a1); pTri(it.a2);
+        drawCenteredRotText('F2', 8.0, it.tx, it.ty, it.label, -it.ang, rgb);
+      }else if(it.type === 'diameter'){
+        const cr = Math.min(3.0, it.r * 0.45);
+        pLine([it.cx-cr, it.cy], [it.cx+cr, it.cy]);
+        pLine([it.cx, it.cy-cr], [it.cx, it.cy+cr]);
+        pLine(it.pA, it.pB);
+        pTri(it.a1); pTri(it.a2);
+        pLine(it.pEdge, it.elbow);
+        pLine(it.elbow, it.shelfEnd);
+        drawCenteredRotText('F2', 7.5, it.tx, it.ty - 0.5, it.label, 0, rgb);
+      }else if(it.type === 'callout'){
+        const cr = 2.0;
+        pLine([it.cx-cr, it.cy], [it.cx+cr, it.cy]);
+        pLine([it.cx, it.cy-cr], [it.cx, it.cy+cr]);
+        pLine(it.anchor, it.elbow);
+        pLine(it.elbow, it.shelfEnd);
+        drawCenteredRotText('F2', 7.5, it.tx, it.ty - 0.5, it.label, 0, rgb);
+      }
+    });
+    cmd.push('Q');
+  }
+
+  const overflows = (bw * sx > pageW - 14) || (bh * sy > pageH - 20);
+  return { bytes: assemblePdf14(pageW, pageH, cmd.join('\n')), pageW, pageH, overflows };
+}
+
+function buildPrintableA4PdfBytes(){
+  const cal = getPrinterCal();
+  const sx = cal.pctX / 100, sy = cal.pctY / 100;
+  const pageW = 210, pageH = 297;
+  const cx = pageW / 2, cy = pageH / 2;
+  const w = 185 * sx, h = 275 * sy;
+  const x0 = (cx - w/2) * MM_TO_PT, y0 = (cy - h/2) * MM_TO_PT;
+  const wPt = w * MM_TO_PT, hPt = h * MM_TO_PT;
+  const cmd = [];
+  // Bold outer border centered on the 185x275 inner window (5 mm stroke shifted outward by 2.5 mm)
+  const sw = 5 * MM_TO_PT;
+  cmd.push(`q ${pdfNum(sw)} w 0 0 0 RG`);
+  cmd.push(`${pdfNum(x0 - sw/2)} ${pdfNum(y0 - sw/2)} ${pdfNum(wPt + sw)} ${pdfNum(hPt + sw)} re S Q`);
+  // Hairline inner reference edge
+  cmd.push(`q 0.5 w 0 0 0 RG ${pdfNum(x0)} ${pdfNum(y0)} ${pdfNum(wPt)} ${pdfNum(hPt)} re S Q`);
+  // 100 mm calibration rule inside bottom
+  const rx0 = (cx - 50*sx)*MM_TO_PT, rx1 = (cx + 50*sx)*MM_TO_PT, ry = (cy - h/2 + 12)*MM_TO_PT;
+  cmd.push(`q 0.7 w 0.14 0.39 0.92 RG ${pdfNum(rx0)} ${pdfNum(ry)} m ${pdfNum(rx1)} ${pdfNum(ry)} l S`);
+  for(let mm=0;mm<=100;mm+=10){
+    const tx = rx0 + mm*sx*MM_TO_PT, tk = (mm%50===0?2.5:1.3)*MM_TO_PT;
+    cmd.push(`${pdfNum(tx)} ${pdfNum(ry-tk)} m ${pdfNum(tx)} ${pdfNum(ry+tk)} l S`);
+  }
+  cmd.push('Q');
+  const txt = (f,sz,xm,ym,s,rgb='0.2 0.2 0.2') => cmd.push(`BT /${f} ${sz} Tf ${rgb} rg ${pdfNum(xm*MM_TO_PT)} ${pdfNum(ym*MM_TO_PT)} Td (${pdfEsc(s)}) Tj ET`);
+  txt('F2', 8.5, 42, cy + h/2 - 9, 'TemplateMatic 2000 by Cubic - Plantilla de Calibracion A4 1:1 (185 x 275 mm)', '0.2 0.2 0.2');
+  txt('F1', 7.5, 44, cy - h/2 + 16, `Imprimir al 100% (Sin escalar) · Comprobar 100.0 mm · Cal X:${cal.pctX.toFixed(2)}% Y:${cal.pctY.toFixed(2)}%`, '0.14 0.39 0.92');
+  return assemblePdf14(pageW, pageH, cmd.join('\n'));
+}
+
+function exportPartPdf(){
+  if(!S.paths.length || !S.dims) return;
+  const res = buildPartPdfA4Bytes();
+  downloadBlob(baseName() + '_A4_1a1.pdf', new Blob([res.bytes], {type:'application/pdf'}), 'application/pdf');
+  if(res.overflows){
+    setStatus('PDF A4 1:1 guardado. Aviso: la pieza excede el margen de un A4 (se mantiene escala 1:1 sin reducir).', 'warn');
+  }else{
+    setStatus(`PDF A4 1:1 (${res.pageW}×${res.pageH} mm) guardado. Imprime al 100% (Tamaño real).`, 'ok');
+  }
+}
+
+
+/* ---------- Unified Native Mobile Bridge (iOS Xcode App + Android Capacitor) ---------- */
+const NativeBridge = {
+  iosHandler(){
+    return window.webkit && window.webkit.messageHandlers &&
+      (window.webkit.messageHandlers.templateMaticNative || window.webkit.messageHandlers.lineaNative);
+  },
+  isIOS(){ return !!this.iosHandler(); },
+  isCap(){ return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); },
+  isNative(){ return this.isIOS() || this.isCap(); },
+  blobToBase64(blob){
+    return new Promise((resolve, reject)=>{
+      const r = new FileReader();
+      r.onload = ()=>{
+        const s = String(r.result || '');
+        const idx = s.indexOf(',');
+        resolve(idx >= 0 ? s.slice(idx + 1) : s);
+      };
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  },
+  async shareFilesNative(fileEntries){
+    const h = this.iosHandler();
+    if(h){
+      const payload = [];
+      for(const f of fileEntries){
+        payload.push({ name:f.name, mime:f.mime, base64: await this.blobToBase64(f.blob) });
+      }
+      h.postMessage({ action:'shareFiles', files:payload });
+      return true;
+    }
+    if(this.isCap() && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && window.Capacitor.Plugins.Share){
+      const { Filesystem, Share } = window.Capacitor.Plugins;
+      const uris = [];
+      for(const f of fileEntries){
+        const b64 = await this.blobToBase64(f.blob);
+        const w = await Filesystem.writeFile({ path:f.name, data:b64, directory:'CACHE' });
+        uris.push(w.uri);
+      }
+      if(uris.length === 1){
+        await Share.share({ title:fileEntries[0].name, url:uris[0], dialogTitle:'Guardar o compartir archivo' });
+      }else{
+        await Share.share({ title:baseName(), files:uris, dialogTitle:'Compartir planos 1:1' });
+      }
+      return true;
+    }
+    return false;
+  },
+  async openCameraNative(){
+    const d = frameDims();
+    const h = this.iosHandler();
+    if(h){
+      h.postMessage({
+        action:'openCamera',
+        aspectW: d ? d.w : 185,
+        aspectH: d ? d.h : 275
+      });
+      return true;
+    }
+    if(this.isCap() && window.Capacitor.Plugins && window.Capacitor.Plugins.Camera){
+      try{
+        const photo = await window.Capacitor.Plugins.Camera.getPhoto({
+          quality:92,
+          allowEditing:false,
+          resultType:'dataUrl',
+          source:'CAMERA',
+          correctOrientation:true
+        });
+        if(photo && photo.dataUrl){
+          window.__tmReceiveNativePhoto(photo.dataUrl);
+        }
+        return true;
+      }catch(e){
+        return true;
+      }
+    }
+    return false;
+  }
+};
+
+window.__tmReceiveNativePhoto = window.__lineaReceiveNativePhoto = function(dataUrl){
+  if(!dataUrl) return;
+  const img = new Image();
+  img.onload = ()=>{
+    loadImageFromElement(img, 'Foto capturada desde la cámara nativa.');
+  };
+  img.onerror = ()=>setStatus('No se pudo procesar la foto capturada.', 'warn');
+  img.src = dataUrl;
+};
+
+async function downloadBlob(name, content, mime){
+  const blob = content instanceof Blob ? content : new Blob([content], {type:mime});
+  if(NativeBridge.isNative()){
+    try{
+      const handled = await NativeBridge.shareFilesNative([{ name, blob, mime }]);
+      if(handled){
+        setStatus(`Exportando ${name} (menú nativo)...`, 'ok');
+        return;
+      }
+    }catch(e){
+      setStatus('Error al abrir el menú nativo: ' + (e && e.message ? e.message : e), 'warn');
+      return;
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  setStatus(`Archivo guardado: ${name}`, 'ok');
+}
+
+async function shareFiles(){
+  if(!S.paths.length || !S.dims) return;
+  const pdfRes = buildPartPdfA4Bytes();
+  const pdfBlob = new Blob([pdfRes.bytes], {type:'application/pdf'});
+  const svgBlob = new Blob([buildSvgString()], {type:'image/svg+xml'});
+  const dxfBlob = new Blob([buildDxfString()], {type:'application/dxf'});
+  if(NativeBridge.isNative()){
+    try{
+      const handled = await NativeBridge.shareFilesNative([
+        { name: baseName()+'_A4_1a1.pdf', blob: pdfBlob, mime: 'application/pdf' },
+        { name: baseName()+'.dxf', blob: dxfBlob, mime: 'application/dxf' },
+        { name: baseName()+'.svg', blob: svgBlob, mime: 'image/svg+xml' }
+      ]);
+      if(handled){ setStatus('Compartiendo PDF 1:1, DXF y SVG...', 'ok'); return; }
+    }catch(e){}
+  }
+  const pdf = new File([pdfBlob], baseName()+'_A4_1a1.pdf', {type:'application/pdf'});
+  const svg = new File([svgBlob], baseName()+'.svg', {type:'image/svg+xml'});
+  const dxf = new File([dxfBlob], baseName()+'.dxf', {type:'application/dxf'});
+  if(navigator.canShare && navigator.canShare({files:[pdf]})){
+    try{
+      await navigator.share({ title:baseName(), text:'Plano 1:1 generado con TemplateMatic 2000 by Cubic', files:[pdf, dxf, svg] });
+      setStatus('Archivos compartidos (PDF 1:1, DXF y SVG).', 'ok');
+      return;
+    }catch(e){ if(e.name==='AbortError') return; }
+  }
+  exportPartPdf();
+}
+
+function buildPrintableA4Sheet(){
+  // Exact 210 x 297 mm printable sheet with 185 x 275 mm high-contrast calibration frame + 50mm ruler
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+  <rect width="210" height="297" fill="#FFFFFF"/>
+  <rect x="12.5" y="11" width="185" height="275" fill="#FFFFFF" stroke="#000000" stroke-width="5"/>
+  <rect x="12.5" y="11" width="185" height="275" fill="none" stroke="#000000" stroke-width="0.4"/>
+  <!-- Esquinas de puntería -->
+  <g stroke="#000000" stroke-width="0.5">
+    <line x1="12.5" y1="6" x2="12.5" y2="16"/><line x1="7.5" y1="11" x2="17.5" y2="11"/>
+    <line x1="197.5" y1="6" x2="197.5" y2="16"/><line x1="192.5" y1="11" x2="202.5" y2="11"/>
+    <line x1="12.5" y1="281" x2="12.5" y2="291"/><line x1="7.5" y1="286" x2="17.5" y2="286"/>
+    <line x1="197.5" y1="281" x2="197.5" y2="291"/><line x1="192.5" y1="286" x2="202.5" y2="286"/>
+  </g>
+  <!-- Testigo de verificación 100 mm -->
+  <g transform="translate(55, 276)">
+    <line x1="0" y1="0" x2="100" y2="0" stroke="#000" stroke-width="0.4"/>
+    <line x1="0" y1="-2" x2="0" y2="2" stroke="#000" stroke-width="0.4"/>
+    <line x1="50" y1="-1.5" x2="50" y2="1.5" stroke="#000" stroke-width="0.4"/>
+    <line x1="100" y1="-2" x2="100" y2="2" stroke="#000" stroke-width="0.4"/>
+    <text x="50" y="-3" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#333">Imprimir al 100% (Sin escalar) · Comprobar 100.0 mm · Marco interior 185 × 275 mm</text>
+  </g>
+  <text x="105" y="18" font-family="sans-serif" font-size="3.5" text-anchor="middle" fill="#666">TemplateMatic 2000 by Cubic — Plantilla A4 de Calibración (coloca la pieza dentro del recuadro negro)</text>
+</svg>`;
+}
+
+/* ---------- Offline Project History ---------- */
+function getHistory(){
+  try{ return JSON.parse(localStorage.getItem('templateMaticHistory') || '[]'); }
+  catch(e){ return []; }
+}
+function saveToHistory(){
+  if(!S.paths.length || !S.dims) return;
+  const list = getHistory();
+  const svgStr = buildSvgString();
+  const dxfStr = buildDxfString();
+  const pdfBytes = buildPartPdfA4Bytes().bytes;
+  let pdfBin = ''; for(let i=0;i<pdfBytes.length;i++) pdfBin += String.fromCharCode(pdfBytes[i]);
+  const pdfB64 = btoa(pdfBin);
+  const thumb = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  const item = {
+    id: Date.now(),
+    name: baseName(),
+    date: new Date().toLocaleString('es-ES', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
+    bbox: $('sBbox').textContent,
+    parts: $('sParts').textContent,
+    svg: svgStr,
+    dxf: dxfStr,
+    pdfB64,
+    thumb
+  };
+  list.unshift(item);
+  while(list.length > 12) list.pop();
+  try{
+    localStorage.setItem('templateMaticHistory', JSON.stringify(list));
+    renderHistory();
+    if($('cloudAuto').checked && isCloudReady()){
+      setStatus(`"${item.name}" guardado localmente. Subiendo a Drive…`, 'ok');
+      uploadCurrentCapture({ quietWhenOffline:false });
+    }else{
+      setStatus(`Proyecto "${item.name}" guardado en el historial offline.`, 'ok');
+    }
+  }catch(e){
+    if($('cloudAuto').checked && isCloudReady()){
+      uploadCurrentCapture({ quietWhenOffline:false });
+    }else{
+      setStatus('Almacenamiento lleno. Vacía el historial antiguo.', 'warn');
+    }
+  }
+}
+function renderHistory(){
+  const list = getHistory();
+  const el = $('histList');
+  if(!list.length){
+    el.innerHTML = '<p style="margin:4px 0;font-size:13px;color:var(--muted)">Todavía no hay proyectos guardados. Pulsa <b>Guardar</b> en la pestaña Plano.</p>';
+    return;
+  }
+  el.innerHTML = '';
+  list.forEach(item=>{
+    const row = document.createElement('div');
+    row.className = 'hist-item';
+    row.innerHTML = `
+      <img class="hist-thumb" src="${item.thumb}" alt="">
+      <div class="hist-meta">
+        <strong>${item.name.replace(/</g,'&lt;')}</strong>
+        <span>${item.bbox} · ${item.date}</span>
+      </div>
+      <div class="hist-btns">
+        ${item.pdfB64 ? '<button class="icon-btn accent" data-act="pdf">PDF</button>' : ''}
+        <button class="icon-btn" data-act="svg">SVG</button>
+        <button class="icon-btn" data-act="dxf">DXF</button>
+      </div>`;
+    if(item.pdfB64){
+      row.querySelector('[data-act="pdf"]').onclick = ()=>{
+        const bin = atob(item.pdfB64), u8 = new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) u8[i] = bin.charCodeAt(i);
+        downloadBlob(item.name+'_A4_1a1.pdf', new Blob([u8], {type:'application/pdf'}), 'application/pdf');
+      };
+    }
+    row.querySelector('[data-act="svg"]').onclick = ()=>downloadBlob(item.name+'.svg', item.svg, 'image/svg+xml');
+    row.querySelector('[data-act="dxf"]').onclick = ()=>downloadBlob(item.name+'.dxf', item.dxf, 'application/dxf');
+    el.appendChild(row);
+  });
+}
+
+/* ---------- Image Loading & Built-In Demo Generator ---------- */
+function loadImageFromElement(img, label=''){
+  S.img = img;
+  $('emptyPhoto').style.display = 'none';
+  $('imgMeta').textContent = `${img.naturalWidth}×${img.naturalHeight}`;
+  const k = Math.min(1, MAX_WORK / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k);
+  c.height = Math.round(img.naturalHeight * k);
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  const id = ctx.getImageData(0, 0, c.width, c.height);
+  S.workCanvas = c; S.workRGBA = id.data; S.wW = c.width; S.wH = c.height;
+  const g = new Float32Array(c.width * c.height);
+  for(let i=0,j=0;i<g.length;i++,j+=4) g[i] = 0.299*id.data[j] + 0.587*id.data[j+1] + 0.114*id.data[j+2];
+  S.gray = blurGray(g, c.width, c.height, 1);
+  S.cands = []; S.candIdx = 0; S.rectKey = ''; S.mPts = []; S.rzoom = 1; S.rpanX = 0; S.rpanY = 0; updateCalCotaBtn();
+  autoDetect();
+  updateButtons();
+  if(label) setStatus(label, 'ok');
+}
+
+function loadFile(f){
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = ()=>{ loadImageFromElement(img); URL.revokeObjectURL(url); };
+  img.onerror = ()=>setStatus('No se pudo leer la imagen. Usa JPG, PNG o HEIC convertido.', 'warn');
+  img.src = url;
+}
+
+/* Synthetic test photo: Linea Passepartout with all 55 code-track dots + mechanical bracket */
+function loadSyntheticDemo(){
+  applyPreset('linea');
+  setPol('dark');
+  const W = 1200, H = 1600;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  // Wood/desk background
+  ctx.fillStyle = '#B8A894'; ctx.fillRect(0, 0, W, H);
+
+  // Perspective transform from mm (0..185 x 0..275) to tilted camera view
+  const dstWin = [{x:240,y:215},{x:945,y:195},{x:995,y:1355},{x:205,y:1385}];
+  const Hmm = homFit(WIN_MODEL, dstWin);
+  const p = (x,y)=>projH(Hmm, x, y);
+
+  // Outer black Passepartout frame (-32..217, -32..307)
+  const oq = OUTER_MODEL.map(q=>p(q.x,q.y));
+  ctx.fillStyle = '#1E2024';
+  ctx.beginPath(); oq.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill();
+
+  // Inner white paper (0..185, 0..275)
+  ctx.fillStyle = '#F6F6F2';
+  ctx.beginPath(); dstWin.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)); ctx.closePath(); ctx.fill();
+
+  // Draw all 55 white fiducial marks on the frame
+  ctx.fillStyle = '#F5F5F0';
+  LINEA_FRAME.dots.forEach(([x,y,dm])=>{
+    const cPt = p(x,y), rPt = p(x+dm/2, y);
+    const r = Math.hypot(rPt.x-cPt.x, rPt.y-cPt.y);
+    ctx.beginPath(); ctx.arc(cPt.x, cPt.y, r, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Draw a dark L-bracket mechanical part with rounded corners & 2 bolt holes inside the window
+  const drawPolyMm = (pts, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    pts.forEach(([x,y],i)=>{ const q = p(x,y); i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); });
+    ctx.closePath(); ctx.fill();
+  };
+  const arcPts = (cx,cy,r,a0,a1,steps=24) => {
+    const arr = [];
+    for(let i=0;i<=steps;i++){ const a = a0 + (a1-a0)*i/steps; arr.push([cx+r*Math.cos(a), cy+r*Math.sin(a)]); }
+    return arr;
+  };
+  // Bracket outer shape: 110 x 150 mm with rounded ends
+  const part = [
+    ...arcPts(58, 70, 22, Math.PI, 1.5*Math.PI),
+    [138, 48],
+    ...arcPts(138, 68, 20, -Math.PI/2, Math.PI/2),
+    [95, 88], [95, 195],
+    ...arcPts(65, 195, 30, 0, Math.PI),
+    [36, 70]
+  ];
+  drawPolyMm(part, '#23262B');
+  // Two circular mounting holes (D=16 mm & D=20 mm)
+  drawPolyMm(arcPts(138, 68, 8, 0, Math.PI*2, 36), '#F6F6F2');
+  drawPolyMm(arcPts(65, 195, 11, 0, Math.PI*2, 36), '#F6F6F2');
+
+  const img = new Image();
+  img.onload = ()=>{
+    $('fname').value = 'soporte_ejemplo';
+    loadImageFromElement(img, 'Ejemplo cargado: soporte mecánico con 55 marcas calibradas automáticamente.');
+    if(window.innerWidth < 960) switchTab('drawing');
+  };
+  img.src = c.toDataURL('image/png');
+}
+
+/* ---------- Live Camera + Gyroscopic Spirit Level ---------- */
+let gyroActive = false;
+function onOrientation(e){
+  const b = e.beta || 0, g = e.gamma || 0;
+  // When phone is face-down parallel to table: |beta| near 0 or 180, |gamma| near 0
+  const pitch = Math.abs(b) > 90 ? (180 - Math.abs(b)) * Math.sign(b) : b;
+  const roll = g;
+  const tilt = Math.hypot(pitch, roll);
+  const dx = Math.max(-9, Math.min(9, roll * 0.6));
+  const dy = Math.max(-9, Math.min(9, pitch * 0.6));
+  $('bubbleDot').style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  const ok = tilt < 2.2;
+  $('bubbleRing').classList.toggle('level', ok);
+  $('levelText').textContent = ok ? `Nivelado (${tilt.toFixed(1)}°)` : `Inclina: ${tilt.toFixed(1)}°`;
+}
+
+async function openLiveCamera(){
+  if(NativeBridge.isNative()){
+    const handled = await NativeBridge.openCameraNative();
+    if(handled) return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    $('camFallback').click();
+    return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ideal:'environment'}, width:{ideal:2560}, height:{ideal:1920} },
+      audio:false
+    });
+    S.camStream = stream;
+    $('camVideo').srcObject = stream;
+    const d = frameDims();
+    if(d) $('camGuide').style.aspectRatio = `${d.w}/${d.h}`;
+    $('camModal').classList.add('open');
+
+    if(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      $('bEnableGyro').style.display = 'inline-block';
+      $('levelText').textContent = 'Nivel giroscópico';
+    }else if(window.DeviceOrientationEvent){
+      window.addEventListener('deviceorientation', onOrientation);
+      gyroActive = true;
+    }
+  }catch(err){
+    $('camFallback').click();
+  }
+}
+
+function closeLiveCamera(){
+  if(S.camStream){
+    S.camStream.getTracks().forEach(t=>t.stop());
+    S.camStream = null;
+  }
+  if(gyroActive){
+    window.removeEventListener('deviceorientation', onOrientation);
+    gyroActive = false;
+  }
+  $('camModal').classList.remove('open');
+}
+
+$('bEnableGyro').onclick = async ()=>{
+  try{
+    const res = await DeviceOrientationEvent.requestPermission();
+    if(res === 'granted'){
+      window.addEventListener('deviceorientation', onOrientation);
+      gyroActive = true;
+      $('bEnableGyro').style.display = 'none';
+    }
+  }catch(e){}
+};
+
+$('bCamShoot').onclick = ()=>{
+  const v = $('camVideo');
+  if(!v.videoWidth) return;
+  const c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  closeLiveCamera();
+  const img = new Image();
+  img.onload = ()=>loadImageFromElement(img);
+  img.src = c.toDataURL('image/jpeg', 0.94);
+};
+$('bCamCancel').onclick = closeLiveCamera;
+$('bCamNative').onclick = ()=>{ closeLiveCamera(); $('camFallback').click(); };
+
+/* ---------- UI Navigation & Event Wiring ---------- */
+function switchTab(name){
+  S.activeTab = name;
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id === 'tab-'+name));
+  document.querySelectorAll('#bottomNav .nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab === name));
+  requestAnimationFrame(()=>{ drawPhoto(); drawResult(); });
+}
+
+$('bottomNav').addEventListener('click', e=>{
+  const b = e.target.closest('.nav-btn');
+  if(b) switchTab(b.dataset.tab);
+});
+
+$('bHistToggle').onclick = ()=>{
+  if(window.innerWidth >= 960){
+    $('tab-history').classList.toggle('active');
+  }else{
+    switchTab('history');
+  }
+};
+
+function applyPreset(key){
+  const p = PRESETS[key]; if(!p) return;
+  S.preset = key;
+  document.querySelectorAll('#presetGrid .preset-btn').forEach(b=>b.classList.toggle('active', b.dataset.preset === key));
+  if(key !== 'custom'){
+    $('fw').value = p.w;
+    $('fh').value = p.h;
+    $('usePts').checked = p.hasDots;
+  }
+  S.rectKey = '';
+  updateLabels();
+  if(S.corners){
+    if(p.hasDots) applyRegistration(S.corners, S.cands);
+    else S.reg = null;
+    drawPhoto(); schedule(0);
+  }
+  saveSettings();
+}
+$('presetGrid').addEventListener('click', e=>{
+  const b = e.target.closest('.preset-btn');
+  if(b) applyPreset(b.dataset.preset);
+});
+
+function setPol(v){
+  S.pol = v;
+  $('segPol').querySelectorAll('button').forEach(b=>b.classList.toggle('active', b.dataset.v === v));
+  $('sensBox').style.display = v==='line' ? 'flex' : 'none';
+  $('thrBox').style.display = v==='line' ? 'none' : 'flex';
+}
+$('segPol').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  setPol(b.dataset.v); schedule(0);
+});
+$('segView').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  S.view = b.dataset.v;
+  $('segView').querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
+  drawResult();
+});
+
+$('bLiveCam').onclick = $('bStartCam').onclick = openLiveCamera;
+$('bOpen').onclick = $('bStartFile').onclick = ()=>$('fileInput').click();
+$('bLoadDemo').onclick = loadSyntheticDemo;
+['fileInput','camFallback'].forEach(id=>$(id).onchange = e=>{ if(e.target.files[0]) loadFile(e.target.files[0]); e.target.value=''; });
+
+// Drag & drop + clipboard paste on desktop
+const dz = $('dropZone');
+['dragenter','dragover'].forEach(t=>document.addEventListener(t, e=>{ e.preventDefault(); dz.style.outline='2px solid var(--blue)'; }));
+['dragleave','drop'].forEach(t=>document.addEventListener(t, e=>{ e.preventDefault(); dz.style.outline=''; }));
+document.addEventListener('drop', e=>{
+  const f = [...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/'));
+  if(f) loadFile(f);
+});
+document.addEventListener('paste', e=>{
+  const it = [...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));
+  if(it) loadFile(it.getAsFile());
+});
+
+$('bAuto').onclick = autoDetect;
+$('bNext').onclick = ()=>{
+  if(!S.cands.length){ autoDetect(); return; }
+  S.candIdx = (S.candIdx + 1) % S.cands.length;
+  setCorners(snapEdges(fitOrientation(S.cands[S.candIdx])));
+  applyRegistration(S.corners);
+  updateRegMsg(false, `Arista ${S.candIdx+1}/${S.cands.length}. `);
+};
+$('bManual').onclick = ()=>{ resetCorners(); setStatus('Arrastra las 4 esquinas al borde interior del marco.'); };
+$('bSnapEdges').onclick = ()=>{ if(S.corners){ setCorners(snapEdges(S.corners)); setStatus('Bordes ajustados con precisión subpíxel.', 'ok'); } };
+$('bRotQuad').onclick = ()=>{ if(S.corners){ setCorners(rotQuad(S.corners)); } };
+$('bPrintA4').onclick = ()=>downloadBlob('plantilla_calibracion_A4_1a1.pdf', new Blob([buildPrintableA4PdfBytes()], {type:'application/pdf'}), 'application/pdf');
+
+function updateCalCotaBtn(){
+  const show = S.mPts.length === 2;
+  $('bCalCota').style.display = show ? 'inline-block' : 'none';
+}
+
+function getCalibratableSpan(){
+  // Prefer the 2-point interactive caliper if set; otherwise use the largest part's longest side (width or height)
+  if(S.mPts.length === 2){
+    const d = Math.hypot(S.mPts[1][0] - S.mPts[0][0], S.mPts[1][1] - S.mPts[0][1]);
+    if(d >= 0.5) return { dist: d, source: 'caliper' };
+  }
+  const outs = S.paths.filter(p => !p.hole && !p.line).sort((a,b) => b.area - a.area);
+  if(outs.length){
+    const b = pathBounds(outs[0]);
+    const isW = b.w >= b.h;
+    return { dist: isW ? b.w : b.h, source: isW ? 'width' : 'height' };
+  }
+  return null;
+}
+
+let calPendingSpan = null;
+function openCalScaleModal(){
+  const span = getCalibratableSpan();
+  if(!span){
+    setStatus('Primero carga una foto o mide 2 puntos con el Calibre en la pestaña Plano.', 'warn');
+    return;
+  }
+  calPendingSpan = span;
+  $('calMeasuredInput').value = span.dist.toFixed(2);
+  $('calRealInput').value = span.dist.toFixed(1);
+  if(span.source === 'caliper'){
+    $('calModalDesc').textContent = 'Introduce los milímetros reales entre los 2 puntos que has marcado con el Calibre. Toda la silueta se ajustará a escala exacta 1:1.';
+  }else{
+    $('calModalDesc').textContent = `No hay 2 puntos de Calibre activos. Se usará el ${span.source==='width'?'ancho':'alto'} total de la pieza mayor (${span.dist.toFixed(1)} mm). Introduce su medida real:`;
+  }
+  $('calScaleModal').classList.add('open');
+  setTimeout(()=>{ $('calRealInput').focus(); $('calRealInput').select(); }, 60);
+}
+
+$('bCalCota').onclick = openCalScaleModal;
+$('bOpenCalCota').onclick = openCalScaleModal;
+$('bCalCancel').onclick = ()=>{ $('calScaleModal').classList.remove('open'); };
+$('calScaleModal').addEventListener('click', e=>{ if(e.target === $('calScaleModal')) $('calScaleModal').classList.remove('open'); });
+
+$('bCalConfirm').onclick = ()=>{
+  if(!calPendingSpan) return;
+  const realMm = parseFloat($('calRealInput').value);
+  if(!(realMm >= 0.5 && realMm <= 1000)){
+    setStatus('Introduce una medida real válida en milímetros.', 'warn'); return;
+  }
+  const ratio = realMm / calPendingSpan.dist;
+  const newPct = Math.max(50, Math.min(150, getPartScale() * ratio));
+  $('partScale').value = newPct.toFixed(2);
+  // Rescale active caliper points around the part centroid so the displayed caliper immediately reflects realMm
+  if(S.mPts.length === 2 && S.paths.length){
+    let minX=1e9, minY=1e9, maxX=-1e9, maxY=-1e9;
+    S.paths.forEach(p => p.pts.forEach(q => {
+      if(q[0]<minX) minX=q[0]; if(q[0]>maxX) maxX=q[0];
+      if(q[1]<minY) minY=q[1]; if(q[1]>maxY) maxY=q[1];
+    }));
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    S.mPts = S.mPts.map(q => [cx + (q[0] - cx) * ratio, cy + (q[1] - cy) * ratio]);
+  }
+  $('calScaleModal').classList.remove('open');
+  schedule(0);
+  saveSettings();
+  setStatus(`Escala de pieza calibrada a ${newPct.toFixed(2)}% (cota ajustada a ${realMm.toFixed(1)} mm).`, 'ok');
+};
+
+$('bResetPartScale').onclick = ()=>{
+  $('partScale').value = '100.00';
+  S.mPts = [];
+  updateCalCotaBtn();
+  schedule(0);
+  saveSettings();
+  setStatus('Escala de pieza restablecida al 100%.', 'ok');
+};
+
+$('bMeasure').onclick = ()=>{
+  S.measureMode = !S.measureMode;
+  S.mPts = [];
+  updateCalCotaBtn();
+  $('bMeasure').classList.toggle('active-blue', S.measureMode);
+  setStatus(S.measureMode ? 'Calibre activo: toca 2 puntos en el plano y pulsa "Calibrar cota" si quieres ajustar la escala.' : 'Calibre desactivado.');
+  drawResult();
+};
+$('bResetZoom').onclick = ()=>{ S.rzoom=1; S.rpanX=0; S.rpanY=0; drawResult(); };
+
+$('bPdf').onclick = $('bPdf2').onclick = exportPartPdf;
+$('bApplyCal').onclick = ()=>{
+  const mx = parseFloat($('measX').value), my = parseFloat($('measY').value);
+  if(!(mx >= 85 && mx <= 115 && my >= 85 && my <= 115)){
+    setStatus('Introduce valores medidos entre 85 y 115 mm.', 'warn'); return;
+  }
+  const cur = getPrinterCal();
+  const nx = Math.max(90, Math.min(110, cur.pctX * (100 / mx)));
+  const ny = Math.max(90, Math.min(110, cur.pctY * (100 / my)));
+  $('calX').value = nx.toFixed(2);
+  $('calY').value = ny.toFixed(2);
+  $('measX').value = '100.0';
+  $('measY').value = '100.0';
+  saveSettings();
+  setStatus(`Calibración de impresora aplicada: X=${nx.toFixed(2)}%, Y=${ny.toFixed(2)}%.`, 'ok');
+};
+$('bResetCal').onclick = ()=>{
+  $('calX').value = '100.00'; $('calY').value = '100.00';
+  $('measX').value = '100.0'; $('measY').value = '100.0';
+  saveSettings();
+  setStatus('Calibración de impresora restablecida al 100%.', 'ok');
+};
+['pdfOrient','calX','calY','pdfCross'].forEach(id=>$(id).addEventListener('change', saveSettings));
+$('bSvg').onclick = $('bSvg2').onclick = ()=>downloadBlob(baseName()+'.svg', buildSvgString(), 'image/svg+xml');
+$('bDxf').onclick = $('bDxf2').onclick = ()=>downloadBlob(baseName()+'.dxf', buildDxfString(), 'application/dxf');
+$('bShare').onclick = shareFiles;
+$('bSaveHist').onclick = saveToHistory;
+$('bClearHist').onclick = ()=>{ localStorage.removeItem('templateMaticHistory'); renderHistory(); };
+$('bPngBlueprint').onclick = ()=>{
+  buildPngBlueprintBlob(blob=>{ if(blob) downloadBlob(baseName()+($('exDims').checked?'_plano_acotado.png':'_plano.png'), blob, 'image/png'); });
+};
+function syncDimsUI(){
+  const on = $('exDims').checked;
+  $('bToggleDims').classList.toggle('active-blue', on);
+}
+$('bToggleDims').onclick = ()=>{
+  $('exDims').checked = !$('exDims').checked;
+  syncDimsUI(); drawResult(); saveSettings();
+  setStatus($('exDims').checked ? 'Cotas activadas para exportar en PDF, SVG, DXF y PNG.' : 'Cotas desactivadas (exportación solo de geometría).');
+};
+$('exDims').addEventListener('change', ()=>{ syncDimsUI(); drawResult(); saveSettings(); });
+
+$('thrAuto').onchange = ()=>{ S.thrMode = $('thrAuto').checked ? 'auto' : 'man'; schedule(0); };
+$('darkToggle').onchange = ()=>{
+  document.documentElement.setAttribute('data-theme', $('darkToggle').checked ? 'dark' : 'light');
+  saveSettings();
+};
+['sens','thr','offsetMm','tol','minA','margin','blur','morph'].forEach(id=>$(id).addEventListener('input', ()=>{ updateLabels(); schedule(90); }));
+['holes','largest','edgeIgn','openLines','fit','flat','exFrame','exScaleBar'].forEach(id=>$(id).addEventListener('change', ()=>schedule(0)));
+['fw','fh'].forEach(id=>$(id).addEventListener('input', ()=>{ S.preset='custom'; document.querySelectorAll('#presetGrid .preset-btn').forEach(b=>b.classList.toggle('active', b.dataset.preset==='custom')); S.rectKey=''; schedule(200); }));
+$('partH').addEventListener('input', ()=>schedule(120));
+$('camH').addEventListener('input', ()=>schedule(120));
+$('partScale').addEventListener('input', ()=>schedule(120));
+$('usePts').addEventListener('change', ()=>{
+  if($('usePts').checked && S.corners) applyRegistration(S.corners, S.cands);
+  else S.reg = null;
+  updateRegMsg(false); drawPhoto(); schedule(0); saveSettings();
+});
+window.addEventListener('resize', ()=>{ drawPhoto(); drawResult(); });
+
+/* Register Service Worker when served over HTTPS / localhost for true PWA offline caching */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+/* ---------- Shared Cloud Folder (Google Drive + Subfolders + Offline Queue) ---------- */
+const CLOUD_DB = 'TemplateMaticCloudDB';
+const CLOUD_STORE = 'pendingUploads';
+
+function safeSlug(s, fallback='General'){
+  const t = String(s || '').trim().replace(/[\\/:*?"<>|#%]+/g, '_').replace(/\s+/g, '_');
+  return (t || fallback).slice(0, 60);
+}
+function isCloudReady(){
+  const u = $('cloudUrl').value.trim();
+  return /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u);
+}
+function getRecentProjects(){
+  try{ return JSON.parse(localStorage.getItem('templateMaticProjects') || '["General"]'); }
+  catch(e){ return ['General']; }
+}
+function rememberProject(name){
+  const clean = String(name || '').trim() || 'General';
+  const cur = getRecentProjects().filter(x => x.toLowerCase() !== clean.toLowerCase());
+  cur.unshift(clean);
+  try{ localStorage.setItem('templateMaticProjects', JSON.stringify(cur.slice(0, 40))); }catch(e){}
+  renderProjectList(cur);
+}
+function mergeProjects(names){
+  if(!Array.isArray(names) || !names.length) return;
+  const set = new Map();
+  getRecentProjects().forEach(n => { if(n) set.set(n.toLowerCase(), n); });
+  names.forEach(n => {
+    const t = String(n || '').trim();
+    if(t) set.set(t.toLowerCase(), t);
+  });
+  const arr = [...set.values()].sort((a,b) => a.localeCompare(b, 'es'));
+  try{ localStorage.setItem('templateMaticProjects', JSON.stringify(arr.slice(0, 60))); }catch(e){}
+  renderProjectList(arr);
+}
+function renderProjectList(list){
+  const dl = $('projList');
+  if(!dl) return;
+  const arr = list || getRecentProjects();
+  dl.innerHTML = '';
+  arr.forEach(n => {
+    const opt = document.createElement('option');
+    opt.value = n;
+    dl.appendChild(opt);
+  });
+}
+function syncProjectInputs(fromId){
+  const val = $(fromId).value;
+  if(fromId === 'projName') $('projQuick').value = val;
+  else $('projName').value = val;
+  saveSettings();
+}
+function updateCloudBadge(pendingCount=null){
+  const ready = isCloudReady();
+  const dot = $('cloudDot');
+  const badge = $('cloudBadge');
+  if(pendingCount !== null && pendingCount > 0){
+    dot.className = 'cloud-dot pending';
+    badge.textContent = `${pendingCount} pend.`;
+    badge.style.color = 'var(--amber)';
+    return;
+  }
+  if(ready){
+    dot.className = navigator.onLine ? 'cloud-dot ok' : 'cloud-dot pending';
+    badge.textContent = navigator.onLine ? 'Drive OK' : 'Sin red';
+    badge.style.color = navigator.onLine ? 'var(--green)' : 'var(--amber)';
+  }else{
+    dot.className = 'cloud-dot';
+    badge.textContent = 'Local';
+    badge.style.color = 'var(--muted)';
+  }
+}
+
+/* Safe chunked Base64 encoding for Uint8Array / Blob */
+function bytesToBase64(bytes){
+  const chunk = 0x8000;
+  let bin = '';
+  for(let i = 0; i < bytes.length; i += chunk){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function strToBase64(str){
+  return bytesToBase64(new TextEncoder().encode(str));
+}
+function blobToBase64Simple(blob){
+  return new Promise((resolve, reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>{
+      const s = String(r.result || '');
+      const idx = s.indexOf(',');
+      resolve(idx >= 0 ? s.slice(idx + 1) : s);
+    };
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+/* Minimal IndexedDB queue so dozens of offline captures survive restarts without 5MB localStorage limit */
+function openCloudDB(){
+  return new Promise((resolve, reject)=>{
+    if(!window.indexedDB){ reject(new Error('IndexedDB no disponible')); return; }
+    const req = indexedDB.open(CLOUD_DB, 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(CLOUD_STORE)){
+        db.createObjectStore(CLOUD_STORE, { keyPath:'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function queuePut(job){
+  const db = await openCloudDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(CLOUD_STORE, 'readwrite');
+    tx.objectStore(CLOUD_STORE).put(job);
+    tx.oncomplete = ()=>{ db.close(); resolve(); };
+    tx.onerror = ()=>{ db.close(); reject(tx.error); };
+  });
+}
+async function queueAll(){
+  const db = await openCloudDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(CLOUD_STORE, 'readonly');
+    const req = tx.objectStore(CLOUD_STORE).getAll();
+    req.onsuccess = ()=>{ db.close(); resolve(req.result || []); };
+    req.onerror = ()=>{ db.close(); reject(req.error); };
+  });
+}
+async function queueDel(id){
+  const db = await openCloudDB();
+  return new Promise((resolve, reject)=>{
+    const tx = db.transaction(CLOUD_STORE, 'readwrite');
+    tx.objectStore(CLOUD_STORE).delete(id);
+    tx.oncomplete = ()=>{ db.close(); resolve(); };
+    tx.onerror = ()=>{ db.close(); reject(tx.error); };
+  });
+}
+
+async function renderCloudQueue(){
+  const el = $('queueList');
+  if(!el) return;
+  let items = [];
+  try{ items = await queueAll(); }catch(e){
+    el.innerHTML = '<p style="margin:2px 0;font-size:12.5px;color:var(--muted)">Cola offline no disponible en este navegador.</p>';
+    updateCloudBadge(0);
+    return;
+  }
+  updateCloudBadge(items.length);
+  if(!items.length){
+    el.innerHTML = '<p style="margin:2px 0;font-size:12.5px;color:var(--muted)">Todo sincronizado. Las capturas hechas sin cobertura aparecerán aquí y se subirán automáticamente al volver la red.</p>';
+    return;
+  }
+  el.innerHTML = '';
+  items.sort((a,b) => b.id - a.id).forEach(j=>{
+    const row = document.createElement('div');
+    row.className = 'queue-item';
+    const safeP = String(j.project||'General').replace(/</g,'&lt;');
+    const safeT = String(j.captureTag||'captura').replace(/</g,'&lt;');
+    row.innerHTML = `<div class="qm"><strong>📁 ${safeP} / ${safeT}</strong><span>${j.files.length} archivos · ${j.dateTxt||''}</span></div><button class="chip" style="color:var(--red)" data-del="1">Quitar</button>`;
+    row.querySelector('[data-del]').onclick = async ()=>{
+      await queueDel(j.id);
+      renderCloudQueue();
+    };
+    el.appendChild(row);
+  });
+}
+
+async function postToAppsScript(url, payload){
+  // Use text/plain to prevent CORS OPTIONS preflight failure on Google Apps Script Web Apps
+  const res = await fetch(url, {
+    method:'POST',
+    headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    redirect:'follow'
+  });
+  const text = await res.text();
+  let json;
+  try{ json = JSON.parse(text); }
+  catch(e){ throw new Error('Respuesta no válida del script. Revisa que el acceso sea "Cualquier persona".'); }
+  if(!json.ok) throw new Error(json.error || 'Error al guardar en Drive.');
+  return json;
+}
+
+async function buildCapturePayload(){
+  const project = ($('projName').value.trim() || 'General');
+  rememberProject(project);
+  const now = new Date();
+  const pad2 = n => String(n).padStart(2, '0');
+  const stamp = `${now.getFullYear()}-${pad2(now.getMonth()+1)}-${pad2(now.getDate())}_${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+  const author = safeSlug($('authorName').value, '');
+  const piece = baseName();
+  const prefix = $('cloudPrefix').checked ? `${stamp}${author ? '_'+author : ''}_${piece}` : piece;
+
+  const files = [];
+  // 1. Vector PDF A4 1:1
+  const pdfBytes = buildPartPdfA4Bytes().bytes;
+  files.push({ name:`${prefix}_A4_1a1.pdf`, mime:'application/pdf', base64:bytesToBase64(pdfBytes) });
+  // 2. CAD DXF
+  files.push({ name:`${prefix}.dxf`, mime:'application/dxf', base64:strToBase64(buildDxfString()) });
+  // 3. Vector SVG
+  files.push({ name:`${prefix}.svg`, mime:'image/svg+xml', base64:strToBase64(buildSvgString()) });
+  // 4. Optional blueprint PNG (annotated)
+  if($('cloudPng').checked && S.warpedCanvas){
+    const pngBlob = await new Promise(resolve => buildPngBlueprintBlob(resolve));
+    if(pngBlob){
+      files.push({
+        name:`${prefix}_${$('exDims').checked ? 'plano_acotado' : 'plano'}.png`,
+        mime:'image/png',
+        base64: await blobToBase64Simple(pngBlob)
+      });
+    }
+  }
+  // 5. Optional original photo (compact high-res JPEG from workCanvas for fast 5G upload)
+  if($('cloudPhoto').checked && S.workCanvas){
+    const jpgBlob = await new Promise(resolve => S.workCanvas.toBlob(resolve, 'image/jpeg', 0.86));
+    if(jpgBlob){
+      files.push({ name:`${prefix}_foto.jpg`, mime:'image/jpeg', base64: await blobToBase64Simple(jpgBlob) });
+    }
+  }
+  return {
+    id: Date.now(),
+    key: $('cloudKey').value.trim(),
+    project,
+    captureTag: prefix,
+    dateTxt: now.toLocaleString('es-ES', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),
+    files
+  };
+}
+
+let cloudUploading = false;
+async function uploadCurrentCapture(){
+  if(!S.paths.length || !S.dims){
+    setStatus('Primero procesa una pieza para poder subir la captura.', 'warn');
+    return;
+  }
+  if(!isCloudReady()){
+    setStatus('Configura primero la URL de Google Drive en Ajustes → 0. Carpeta compartida.', 'warn');
+    if(window.innerWidth < 960) switchTab('settings');
+    return;
+  }
+  if(cloudUploading) return;
+  cloudUploading = true;
+  const url = $('cloudUrl').value.trim();
+  let job;
+  try{
+    setStatus('Preparando archivos para Drive…');
+    job = await buildCapturePayload();
+  }catch(err){
+    cloudUploading = false;
+    setStatus('Error preparando archivos: ' + (err && err.message ? err.message : err), 'warn');
+    return;
+  }
+  if(!navigator.onLine){
+    try{
+      await queuePut(job);
+      renderCloudQueue();
+      setStatus(`Sin conexión: guardado en cola para "${job.project}". Se subirá solo al volver la red.`, 'ok');
+    }catch(e){
+      setStatus('No se pudo encolar la captura offline.', 'warn');
+    }
+    cloudUploading = false;
+    return;
+  }
+  try{
+    setStatus(`Subiendo ${job.files.length} archivos a Drive / ${job.project}…`);
+    const resp = await postToAppsScript(url, job);
+    if(resp.projects) mergeProjects(resp.projects);
+    $('cloudInfo').innerHTML = `<strong>Última subida correcta:</strong> carpeta <strong>${String(resp.project||job.project).replace(/</g,'&lt;')}</strong> (${resp.count || job.files.length} archivos).` + (resp.folderUrl ? ` <a href="${resp.folderUrl}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Abrir en Drive</a>` : '');
+    setStatus(`Subido a Drive → ${job.project} (${job.files.length} archivos).`, 'ok');
+    updateCloudBadge();
+  }catch(err){
+    try{
+      await queuePut(job);
+      renderCloudQueue();
+      setStatus(`Error de red; encolado para "${job.project}" (${err.message || err}).`, 'warn');
+    }catch(e2){
+      setStatus('Error al subir a Drive: ' + (err.message || err), 'warn');
+    }
+  }finally{
+    cloudUploading = false;
+  }
+}
+
+async function syncPendingQueue(){
+  if(!isCloudReady() || !navigator.onLine) return;
+  let items = [];
+  try{ items = await queueAll(); }catch(e){ return; }
+  if(!items.length){ renderCloudQueue(); return; }
+  const url = $('cloudUrl').value.trim();
+  const key = $('cloudKey').value.trim();
+  let okCount = 0;
+  for(const j of items){
+    try{
+      j.key = key;
+      const resp = await postToAppsScript(url, j);
+      if(resp.projects) mergeProjects(resp.projects);
+      await queueDel(j.id);
+      okCount++;
+    }catch(err){
+      setStatus(`Cola parcial (${okCount}/${items.length}): ${err.message || err}`, 'warn');
+      break;
+    }
+  }
+  await renderCloudQueue();
+  if(okCount > 0){
+    setStatus(`Cola sincronizada: ${okCount} captura(s) subida(s) a Google Drive.`, 'ok');
+  }
+}
+
+async function testCloudConnection(){
+  if(!isCloudReady()){
+    setStatus('Pega una URL válida que empiece por https://script.google.com/macros/s/...', 'warn');
+    return;
+  }
+  const url = $('cloudUrl').value.trim();
+  const key = $('cloudKey').value.trim();
+  const sep = url.includes('?') ? '&' : '?';
+  try{
+    setStatus('Conectando con Google Drive…');
+    const res = await fetch(`${url}${sep}action=projects&key=${encodeURIComponent(key)}`, { redirect:'follow' });
+    const data = JSON.parse(await res.text());
+    if(!data.ok) throw new Error(data.error || 'No autorizado');
+    if(Array.isArray(data.projects) && data.projects.length) mergeProjects(data.projects);
+    $('cloudInfo').innerHTML = `<strong>Conectado:</strong> carpeta raíz <strong>${String(data.rootName||'Drive').replace(/</g,'&lt;')}</strong> · ${data.projects ? data.projects.length : 0} subcarpeta(s) de proyecto cargadas.` + (data.folderUrl ? ` <a href="${data.folderUrl}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Abrir Drive</a>` : '');
+    setStatus(`Conectado a Drive ("${data.rootName || 'OK'}").`, 'ok');
+    updateCloudBadge();
+  }catch(err){
+    setStatus('No se pudo conectar: ' + (err && err.message ? err.message : err), 'warn');
+    $('cloudInfo').innerHTML = `<strong>Error de conexión:</strong> ${String(err && err.message ? err.message : err).replace(/</g,'&lt;')}`;
+  }
+}
+
+/* Team onboarding link via #cfg= (hash stays local, never sent to GitHub server logs) */
+function encodeTeamCfg(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  return bytesToBase64(bytes).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeTeamCfg(b64u){
+  let s = String(b64u || '').replace(/-/g,'+').replace(/_/g,'/');
+  while(s.length % 4) s += '=';
+  const bin = atob(s);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function applyTeamLinkString(raw){
+  const m = String(raw || '').match(/#cfg=([A-Za-z0-9_-]+)/);
+  if(!m) return false;
+  try{
+    const cfg = decodeTeamCfg(m[1]);
+    if(cfg.u && /^https:\/\/script\.google/.test(cfg.u)){
+      $('cloudUrl').value = cfg.u;
+      if(cfg.k !== undefined) $('cloudKey').value = cfg.k;
+      if(cfg.p){ $('projName').value = cfg.p; $('projQuick').value = cfg.p; rememberProject(cfg.p); }
+      $('cloudAuto').checked = true;
+      saveSettings();
+      updateCloudBadge();
+      $('cloudInfo').innerHTML = '<strong>Carpeta compartida conectada desde enlace del equipo.</strong> Ya puedes elegir un proyecto y subir capturas con un toque.';
+      setStatus('Carpeta compartida del equipo conectada automáticamente.', 'ok');
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+function copyTeamLink(){
+  if(!isCloudReady()){
+    setStatus('Primero pega la URL de Google Apps Script en Ajustes.', 'warn');
+    return;
+  }
+  const base = location.href.split('#')[0].split('?')[0];
+  const cfg = { u:$('cloudUrl').value.trim(), k:$('cloudKey').value.trim(), p:$('projName').value.trim() || 'General' };
+  const link = `${base}#cfg=${encodeTeamCfg(cfg)}`;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>{
+      setStatus('Enlace del equipo copiado. Compártelo por WhatsApp con tus colegas.', 'ok');
+    }).catch(()=>window.prompt('Copia este enlace y compártelo con tus colegas:', link));
+  }else{
+    window.prompt('Copia este enlace y compártelo con tus colegas:', link);
+  }
+}
+
+$('projName').addEventListener('input', ()=>syncProjectInputs('projName'));
+$('projQuick').addEventListener('input', ()=>syncProjectInputs('projQuick'));
+['authorName','cloudUrl','cloudKey','cloudAuto','cloudPhoto','cloudPng','cloudPrefix'].forEach(id=>{
+  $(id).addEventListener('change', ()=>{ saveSettings(); updateCloudBadge(); });
+});
+$('bCloudToggleKey').onclick = ()=>{
+  const inp = $('cloudKey');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('bCloudToggleKey').textContent = show ? 'Ocultar' : 'Ver';
+};
+$('bCloudTest').onclick = testCloudConnection;
+$('bCloudSend').onclick = uploadCurrentCapture;
+$('bCloudUpload').onclick = uploadCurrentCapture;
+$('bSyncQueue').onclick = syncPendingQueue;
+$('bCopyTeamLink').onclick = copyTeamLink;
+$('bImportTeamLink').onclick = ()=>{
+  const raw = window.prompt('Pega aquí el enlace del equipo (#cfg=...) que te ha compartido tu colega:');
+  if(!raw) return;
+  if(!applyTeamLinkString(raw)){
+    setStatus('El enlace no contiene una configuración válida (#cfg=...).', 'warn');
+  }
+};
+window.addEventListener('online', ()=>{ updateCloudBadge(); syncPendingQueue(); });
+window.addEventListener('offline', ()=>{ updateCloudBadge(); });
+
+/* Init */
+loadSettings();
+syncDimsUI();
+applyPreset(S.preset);
+setPol(S.pol);
+S.thrMode = $('thrAuto').checked ? 'auto' : 'man';
+updateLabels();
+updateButtons();
+renderHistory();
+if(location.hash && location.hash.includes('#cfg=')){
+  applyTeamLinkString(location.hash);
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+}
+$('projQuick').value = $('projName').value || 'General';
+renderProjectList();
+updateCloudBadge();
+renderCloudQueue();
+if(navigator.onLine && isCloudReady()){ syncPendingQueue(); }
+if(NativeBridge.isNative()){
+  const b = document.querySelector('.badge');
+  if(b) b.textContent = 'App Nativa';
+}
+</script>
+</body>
+</html>

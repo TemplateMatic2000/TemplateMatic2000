@@ -1,0 +1,30 @@
+TemplateMatic 2000 by Cubic (v4) — Compartir con colegas + Google Drive
+========================================================================
+
+1. SUBIR LA APP A GITHUB PAGES (solo 7 archivos van a GitHub):
+   - index.html
+   - manifest.webmanifest
+   - sw.js
+   - apple-touch-icon.png
+   - icon-192.png
+   - icon-512.png
+   - icon-512-maskable.png
+   (NO subas este archivo .txt a GitHub; no molesta, pero es solo guía.)
+
+   En Settings -> Pages -> Branch: "main" -> Save.
+
+2. CARPETA COMPARTIDA EN GOOGLE DRIVE CON SUBCARPETAS POR PROYECTO:
+   - Crea una carpeta en Google Drive (ej. TemplateMatic_Capturas) y compártela con tus colegas.
+   - Copia el ID que aparece tras "/folders/" en la URL de la carpeta.
+   - Ve a script.google.com, pega el código de "Subir_a_Google_Drive.gs", pon tu ID y CLAVE_EQUIPO.
+   - Implementar -> Nueva implementación -> Aplicación web:
+     Ejecutar como: Yo | Quién tiene acceso: Cualquier persona.
+   - Copia la URL que termina en /exec.
+
+3. CONECTAR Y COMPARTIR CON TUS COLEGAS:
+   - Abre tu enlace de GitHub Pages en el móvil -> Ajustes -> 0. Carpeta compartida.
+   - Pega la URL /exec y tu clave, pulsa "Probar y leer proyectos".
+   - Pulsa "Copiar enlace equipo" y mándalo por WhatsApp.
+   - Cada colega abre el enlace, instala la PWA en pantalla de inicio y listo.
+   - (En iPhone, si al abrir la app instalada desde el icono no aparece conectada,
+     toca Ajustes -> "Importar enlace" y pega el mismo enlace de WhatsApp una sola vez.)
