@@ -254,6 +254,8 @@ button,input,select{font:inherit;color:inherit}
 }
 .sheet-box .chip{color:#5A5E66}
 .sheet-box .chip.active{background:#222428;color:#fff}
+.sheet-box .chip.active-blue{background:#2563EB;color:#fff}
+.sheet-box .chip.active-green{background:#16A34A;color:#fff}
 
 /* Empty state */
 .empty-state{
@@ -379,7 +381,7 @@ button,input,select{font:inherit;color:inherit}
   gap:4px;
 }
 .field label{font-size:12px;color:var(--muted);font-weight:600}
-.field input[type="number"],.field input[type="text"],.field select{
+.field input[type="number"],.field input[type="text"],.field input[type="password"],.field select{
   width:100%;
   padding:9px 10px;
   border-radius:9px;
@@ -682,6 +684,18 @@ input[type="range"]{
 .queue-item strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .queue-item span{font-family:var(--mono);font-size:11px;color:var(--muted)}
 
+/* Mobile narrow header & pill fit */
+@media (max-width:540px){
+  .topbar{gap:5px;padding:calc(7px + env(safe-area-inset-top,0px)) 8px 7px}
+  .brand{min-width:0;gap:5px;align-items:center}
+  .brand h1{font-size:14px;line-height:1.12;letter-spacing:-0.2px;white-space:normal}
+  .badge{display:none}
+  .topbar .icon-btn{padding:6px 8px;font-size:12px;border-radius:8px}
+  .status-bar{padding:5px 9px;gap:6px;font-size:11.5px}
+  .status-bar .pill{font-size:10px;padding:2px 6px}
+  .spec-card{padding:6px 8px;font-size:10.5px;gap:3px 8px}
+  .spec-item strong{font-size:11.5px}
+}
 /* Desktop split layout enhancement */
 @media (min-width:960px){
   .desktop-split .workspace{
@@ -2446,10 +2460,16 @@ function process(){
   });
 
   S.paths = paths;
-  updateStats();
-  drawResult();
   updateButtons();
-  saveSettings();
+  try{
+    updateStats();
+    drawResult();
+  }catch(err){
+    setStatus('Aviso al dibujar: ' + (err && err.message ? err.message : err), 'warn');
+  }finally{
+    updateButtons();
+    saveSettings();
+  }
 }
 
 /* ---------- Stats & Labels ---------- */
@@ -2469,8 +2489,8 @@ function updateStats(){
 
   if(outs.length){
     const big = outs.slice().sort((a,b)=>b.area - a.area)[0];
-    const xs = big.pts.map(p=>p[0]), ys = big.pts.map(p=>p[1]);
-    $('sBbox').textContent = `${fmt1(Math.max(...xs)-Math.min(...xs))} × ${fmt1(Math.max(...ys)-Math.min(...ys))} mm`;
+    const bb = pathBounds(big);
+    $('sBbox').textContent = `${fmt1(bb.w)} × ${fmt1(bb.h)} mm`;
   }else{
     $('sBbox').textContent = '–';
   }
@@ -2507,9 +2527,18 @@ function updateLabels(){
 
 function updateButtons(){
   const hasImg = !!S.workRGBA;
-  ['bAuto','bNext','bManual','bSnapEdges','bRotQuad'].forEach(id=>$(id).disabled = !hasImg);
-  const ok = S.paths.length > 0 && !!S.dims;
-  ['bPdf','bPdf2','bSvg','bDxf','bSvg2','bDxf2','bShare','bSaveHist','bPngBlueprint','bCloudUpload','bCloudSend'].forEach(id=>$(id).disabled = !ok);
+  ['bAuto','bNext','bManual','bSnapEdges','bRotQuad'].forEach(id=>{
+    const el = $(id); if(el) el.disabled = !hasImg;
+  });
+  const ok = Array.isArray(S.paths) && S.paths.length > 0 && !!S.dims;
+  ['bPdf','bPdf2','bSvg','bDxf','bSvg2','bDxf2','bShare','bSaveHist','bPngBlueprint','bCloudUpload','bCloudSend'].forEach(id=>{
+    const el = $(id);
+    if(el){
+      el.disabled = !ok;
+      if(ok) el.removeAttribute('disabled');
+      else el.setAttribute('disabled', '');
+    }
+  });
 }
 
 function setStatus(txt, cls=''){
@@ -2675,7 +2704,8 @@ pc.addEventListener('pointercancel', finishDrag);
 const rc = $('resultCanvas');
 function resultTf(){
   const d = fitCanvas(rc);
-  const padL = 44*d, padT = 62*d, padR = 32*d, padB = 104*d;
+  const isNarrow = (rc.width / d) < 900;
+  const padL = 46*d, padT = (isNarrow ? 90 : 72)*d, padR = 34*d, padB = (isNarrow ? 136 : 112)*d;
   const baseK = Math.min((rc.width-padL-padR)/S.warpW, (rc.height-padT-padB)/S.warpH);
   const k = baseK * S.rzoom;
   const w = S.warpW * k, h = S.warpH * k;
@@ -4121,7 +4151,7 @@ function switchTab(name){
   S.activeTab = name;
   document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active', p.id === 'tab-'+name));
   document.querySelectorAll('#bottomNav .nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab === name));
-  requestAnimationFrame(()=>{ drawPhoto(); drawResult(); });
+  requestAnimationFrame(()=>{ updateButtons(); drawPhoto(); drawResult(); });
 }
 
 $('bottomNav').addEventListener('click', e=>{
@@ -4291,7 +4321,7 @@ $('bMeasure').onclick = ()=>{
   S.mPts = [];
   updateCalCotaBtn();
   $('bMeasure').classList.toggle('active-blue', S.measureMode);
-  setStatus(S.measureMode ? 'Calibre activo: toca 2 puntos en el plano y pulsa "Calibrar cota" si quieres ajustar la escala.' : 'Calibre desactivado.');
+  setStatus(S.measureMode ? 'Calibre: toca 2 puntos en el plano.' : 'Calibre desactivado.');
   drawResult();
 };
 $('bResetZoom').onclick = ()=>{ S.rzoom=1; S.rpanX=0; S.rpanY=0; drawResult(); };
@@ -4413,8 +4443,31 @@ function syncProjectInputs(fromId){
   else $('projName').value = val;
   saveSettings();
 }
+let cloudState = localStorage.getItem('templateMaticCloudVerifiedUrl') || '';
+let cloudErrorFlag = false;
+function escHtml(s){
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function safeDriveUrl(u){
+  const s = String(u || '').trim();
+  return /^https:\/\/(drive|script)\.google\.com\//.test(s) ? s : '';
+}
+function setCloudVerified(url, ok){
+  if(ok){
+    cloudState = url;
+    cloudErrorFlag = false;
+    try{ localStorage.setItem('templateMaticCloudVerifiedUrl', url); }catch(e){}
+  }else{
+    cloudErrorFlag = true;
+    if(cloudState === url){
+      cloudState = '';
+      try{ localStorage.removeItem('templateMaticCloudVerifiedUrl'); }catch(e){}
+    }
+  }
+}
 function updateCloudBadge(pendingCount=null){
   const ready = isCloudReady();
+  const url = $('cloudUrl').value.trim();
   const dot = $('cloudDot');
   const badge = $('cloudBadge');
   if(pendingCount !== null && pendingCount > 0){
@@ -4423,14 +4476,32 @@ function updateCloudBadge(pendingCount=null){
     badge.style.color = 'var(--amber)';
     return;
   }
-  if(ready){
-    dot.className = navigator.onLine ? 'cloud-dot ok' : 'cloud-dot pending';
-    badge.textContent = navigator.onLine ? 'Drive OK' : 'Sin red';
-    badge.style.color = navigator.onLine ? 'var(--green)' : 'var(--amber)';
-  }else{
+  if(!ready){
     dot.className = 'cloud-dot';
     badge.textContent = 'Local';
     badge.style.color = 'var(--muted)';
+    return;
+  }
+  if(!navigator.onLine){
+    dot.className = 'cloud-dot pending';
+    badge.textContent = 'Sin red';
+    badge.style.color = 'var(--amber)';
+    return;
+  }
+  if(cloudErrorFlag){
+    dot.className = 'cloud-dot err';
+    badge.textContent = 'Error red';
+    badge.style.color = 'var(--red)';
+    return;
+  }
+  if(cloudState && cloudState === url){
+    dot.className = 'cloud-dot ok';
+    badge.textContent = 'Conectado';
+    badge.style.color = 'var(--green)';
+  }else{
+    dot.className = 'cloud-dot pending';
+    badge.textContent = 'Sin probar';
+    badge.style.color = 'var(--amber)';
   }
 }
 
@@ -4532,9 +4603,12 @@ async function renderCloudQueue(){
 }
 
 async function postToAppsScript(url, payload){
-  // Use text/plain to prevent CORS OPTIONS preflight failure on Google Apps Script Web Apps
+  // Use text/plain + credentials:'omit' + cache:'no-store' to avoid CORS preflight and stale Safari redirects
   const res = await fetch(url, {
     method:'POST',
+    mode:'cors',
+    credentials:'omit',
+    cache:'no-store',
     headers:{ 'Content-Type':'text/plain;charset=utf-8' },
     body: JSON.stringify(payload),
     redirect:'follow'
@@ -4542,8 +4616,9 @@ async function postToAppsScript(url, payload){
   const text = await res.text();
   let json;
   try{ json = JSON.parse(text); }
-  catch(e){ throw new Error('Respuesta no válida del script. Revisa que el acceso sea "Cualquier persona".'); }
+  catch(e){ throw new Error('Google no devolvió JSON (revisa acceso "Cualquier persona" y Nueva versión).'); }
   if(!json.ok) throw new Error(json.error || 'Error al guardar en Drive.');
+  setCloudVerified(url, true);
   return json;
 }
 
@@ -4631,7 +4706,8 @@ async function uploadCurrentCapture(){
     setStatus(`Subiendo ${job.files.length} archivos a Drive / ${job.project}…`);
     const resp = await postToAppsScript(url, job);
     if(resp.projects) mergeProjects(resp.projects);
-    $('cloudInfo').innerHTML = `<strong>Última subida correcta:</strong> carpeta <strong>${String(resp.project||job.project).replace(/</g,'&lt;')}</strong> (${resp.count || job.files.length} archivos).` + (resp.folderUrl ? ` <a href="${resp.folderUrl}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Abrir en Drive</a>` : '');
+    const upUrl = safeDriveUrl(resp.folderUrl);
+    $('cloudInfo').innerHTML = `<strong>Última subida correcta:</strong> carpeta <strong>${escHtml(resp.project||job.project)}</strong> (${resp.count || job.files.length} archivos).` + (upUrl ? ` <a href="${escHtml(upUrl)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Abrir en Drive</a>` : '');
     setStatus(`Subido a Drive → ${job.project} (${job.files.length} archivos).`, 'ok');
     updateCloudBadge();
   }catch(err){
@@ -4640,6 +4716,8 @@ async function uploadCurrentCapture(){
       renderCloudQueue();
       setStatus(`Error de red; encolado para "${job.project}" (${err.message || err}).`, 'warn');
     }catch(e2){
+      setCloudVerified(url, false);
+      updateCloudBadge();
       setStatus('Error al subir a Drive: ' + (err.message || err), 'warn');
     }
   }finally{
@@ -4681,18 +4759,41 @@ async function testCloudConnection(){
   const url = $('cloudUrl').value.trim();
   const key = $('cloudKey').value.trim();
   const sep = url.includes('?') ? '&' : '?';
+  const testUrl = `${url}${sep}action=projects&key=${encodeURIComponent(key)}`;
   try{
     setStatus('Conectando con Google Drive…');
-    const res = await fetch(`${url}${sep}action=projects&key=${encodeURIComponent(key)}`, { redirect:'follow' });
-    const data = JSON.parse(await res.text());
+    const res = await fetch(testUrl, {
+      method:'GET',
+      mode:'cors',
+      credentials:'omit',
+      cache:'no-store',
+      redirect:'follow'
+    });
+    const raw = await res.text();
+    let data;
+    try{ data = JSON.parse(raw); }
+    catch(pe){ throw new Error('Google devolvió HTML en lugar de JSON. Revisa que esté implementado como "Cualquier persona" (Nueva versión).'); }
     if(!data.ok) throw new Error(data.error || 'No autorizado');
+    setCloudVerified(url, true);
     if(Array.isArray(data.projects) && data.projects.length) mergeProjects(data.projects);
-    $('cloudInfo').innerHTML = `<strong>Conectado:</strong> carpeta raíz <strong>${String(data.rootName||'Drive').replace(/</g,'&lt;')}</strong> · ${data.projects ? data.projects.length : 0} subcarpeta(s) de proyecto cargadas.` + (data.folderUrl ? ` <a href="${data.folderUrl}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Abrir Drive</a>` : '');
+    const fUrl = safeDriveUrl(data.folderUrl);
+    $('cloudInfo').innerHTML = `<strong>Conectado:</strong> carpeta raíz <strong>${escHtml(data.rootName || 'Drive')}</strong> · ${data.projects ? data.projects.length : 0} subcarpeta(s) cargadas.` + (fUrl ? ` <a href="${escHtml(fUrl)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Abrir Drive</a>` : '');
     setStatus(`Conectado a Drive ("${data.rootName || 'OK'}").`, 'ok');
     updateCloudBadge();
   }catch(err){
-    setStatus('No se pudo conectar: ' + (err && err.message ? err.message : err), 'warn');
-    $('cloudInfo').innerHTML = `<strong>Error de conexión:</strong> ${String(err && err.message ? err.message : err).replace(/</g,'&lt;')}`;
+    setCloudVerified(url, false);
+    const msg = String(err && err.message ? err.message : err);
+    const isCors = /load failed|failed to fetch|networkerror/i.test(msg);
+    setStatus('No se pudo conectar: ' + msg, 'warn');
+    const linkHtml = safeDriveUrl(testUrl)
+      ? `<a href="${escHtml(testUrl)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:underline">Abrir prueba directa en Safari</a>`
+      : '';
+    if(isCors){
+      $('cloudInfo').innerHTML = `<strong>Bloqueo de red/CORS (${escHtml(msg)}):</strong> Safari no pudo leer la respuesta de Google Apps Script.<br>1. Toca aquí para ver el error real: ${linkHtml}<br>2. Si pide iniciar sesión o acceso denegado: en <em>script.google.com</em> ve a <strong>Implementar → Gestionar implementaciones → Editar → Nueva versión → Quién tiene acceso: Cualquier persona</strong>.<br>3. Si en Safari sí ves JSON con <code>"ok":true</code>, desactiva bloqueadores de contenido, VPN o Relay privado para esta web.`;
+    }else{
+      $('cloudInfo').innerHTML = `<strong>Error de conexión:</strong> ${escHtml(msg)}${linkHtml ? '<br>' + linkHtml : ''}`;
+    }
+    updateCloudBadge();
   }
 }
 
@@ -4747,8 +4848,16 @@ function copyTeamLink(){
 
 $('projName').addEventListener('input', ()=>syncProjectInputs('projName'));
 $('projQuick').addEventListener('input', ()=>syncProjectInputs('projQuick'));
-['authorName','cloudUrl','cloudKey','cloudAuto','cloudPhoto','cloudPng','cloudPrefix'].forEach(id=>{
+['authorName','cloudAuto','cloudPhoto','cloudPng','cloudPrefix'].forEach(id=>{
   $(id).addEventListener('change', ()=>{ saveSettings(); updateCloudBadge(); });
+});
+['cloudUrl','cloudKey'].forEach(id=>{
+  $(id).addEventListener('input', ()=>{ cloudErrorFlag = false; cloudState = ''; try{ localStorage.removeItem('templateMaticCloudVerifiedUrl'); }catch(e){} saveSettings(); updateCloudBadge(); });
+});
+window.addEventListener('error', ev=>{
+  try{
+    if(ev && ev.message) setStatus('Error interno: ' + ev.message, 'warn');
+  }catch(e){}
 });
 $('bCloudToggleKey').onclick = ()=>{
   const inp = $('cloudKey');

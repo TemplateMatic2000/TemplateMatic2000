@@ -1,0 +1,12 @@
+TemplateMatic 2000 by Cubic (v5) — Correcciones iPhone + Diagnóstico Drive
+========================================================================
+
+Novedades v5:
+- Fix en `Probar y leer proyectos`: `credentials:'omit'`, `cache:'no-store'`, estado honesto (`Sin probar` / `Error red` / `Conectado` en vez de `DRIVE OK` falso) y enlace directo de diagnóstico en Safari cuando aparece `Load failed`.
+- Fix en botones de exportación (`PDF 1:1`, `SVG`, `DXF`, `Subir`, `Subir captura ahora`): desbloqueo seguro antes y después del renderizado.
+- Fix CSS en `Clave del equipo` (caja negra en modo oscuro iOS), contraste blanco en `Cotas`/`Calibre`, cabecera sin recortes en iPhone y márgenes ampliados para que las cotas no queden tapadas.
+- Service Worker `v5` network-first para que las actualizaciones de GitHub Pages se carguen al instante.
+
+Sube estos 7 archivos a la raíz de tu repositorio GitHub (`main`):
+  index.html, manifest.webmanifest, sw.js, apple-touch-icon.png,
+  icon-192.png, icon-512.png, icon-512-maskable.png
